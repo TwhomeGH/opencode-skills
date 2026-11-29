@@ -1,5 +1,29 @@
 # ChangeHistory
 
+## 2026.11.29 08:24 link-codex-skills 腳本逐項列出技能與功能說明
+
+**類型**: 改進 · **檔案**: `scripts/link-codex-skills.ps1`
+
+### 問題 - 只輸出計數，無法確認連了哪些、各自做什麼
+
+腳本結尾只印 `Linked / Missing / Conflicts / Skipped / Stale` 的數量；使用者無法從輸出確認到底連接了哪 11 個技能，也看不到每個技能的功能。
+
+### 根因 - 只彙總計數，未逐項輸出，也沒讀取 SKILL.md 的描述
+
+### 修改
+
+- 新增 `Get-SkillDescription`：從 `SKILL.md` frontmatter 取 `description`，支援行內值與 YAML 區塊純量（`>-`／`|`）；以 `-Encoding UTF8` 讀檔，避免 Windows PowerShell 以 ANSI 讀取造成亂碼。
+- 逐項輸出「狀態｜技能名｜功能說明」，狀態為 `linked`／`to-link`（`-Apply` 會建立）／`conflict`／`skipped`。
+- 描述預設截斷 100 字，新增 `-Full` 顯示完整描述；摘要改為單行。
+- 腳本維持 ASCII-only（避免 PS 5.1 無 BOM 時以 ANSI 解讀原始碼）。
+
+### 驗證
+
+- 實際目標：11 筆全部 `linked`，描述中文完整。
+- 空目標：11 筆全部 `to-link`，exit 1；`-Full` 輸出完整描述。
+
+---
+
 ## 2026.11.29 08:09 新增 Codex skill 連結腳本
 
 **類型**: 新增 · **檔案**: `scripts/link-codex-skills.ps1`、`docs/INSTALL.md`
