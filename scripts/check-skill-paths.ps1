@@ -18,8 +18,12 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Root = (Split-Path -Parent $PSScriptRoot)
+    [string]$Root
 )
+
+if (-not $Root) {
+    $Root = Split-Path -Parent $PSScriptRoot
+}
 
 $pattern = '([A-Za-z]:\\|\\\\[A-Za-z]|/Users/|/home/|\$HOME/)'
 $skillsDir = Join-Path $Root 'skills'
@@ -37,10 +41,10 @@ foreach ($file in $files) {
 }
 
 if ($problems.Count -eq 0) {
-    "OK：$($files.Count) 個 SKILL.md 沒有寫死路徑"
+    "OK: $($files.Count) SKILL.md files have no hardcoded paths"
     exit 0
 }
 
 $problems | Format-Table -AutoSize | Out-String -Width 160 | Write-Output
-"FAIL：$($problems.Count) 處寫死路徑"
+"FAIL: $($problems.Count) hardcoded path(s)"
 exit 1

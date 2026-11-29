@@ -1,5 +1,29 @@
 # ChangeHistory
 
+## 2026.11.29 08:09 新增 Codex skill 連結腳本
+
+**類型**: 新增 · **檔案**: `scripts/link-codex-skills.ps1`、`docs/INSTALL.md`
+
+### 問題 - Codex 只讀到 3 個 skill，其餘 8 個沒有 junction
+
+### 根因 - 手工 mklink，新增 skill 時沒有同步；且 Codex 0.172 同時讀 `$CODEX_HOME/skills` 與 `~/.agents/skills`
+
+### 修改
+
+- 新增 `scripts/link-codex-skills.ps1`：預設只檢查，`-Apply` 建立缺少的 junction，支援 `-Target` 與 `-Force`。
+- 只管理指向本 repo 的 junction；不覆蓋 Codex 真實目錄，會清掉 stale link。
+- INSTALL.md 補 Codex 段，說明兩個位置與避免重複連結。
+- 修復 `scripts/check-skill-paths.ps1`：ASCII 輸出避免 PowerShell 5.1 UTF-8 亂碼，並修正 `$PSScriptRoot` 在 param default 為空的問題。
+
+### 驗證
+
+- 執行前：Linked 3、Missing 8。
+- `-Apply` 後：Linked 11、Missing 0；`dir /AL` 確認 11 個 junction。
+- `-Check` 重跑 exit 0。
+- `check-skill-paths.ps1`：11 個 SKILL.md 沒有寫死路徑。
+
+---
+
 ## 2026.11.15 00:14 技能移除寫死路徑，改由 base directory 與專案偵測解析
 
 **類型**: 修正 · **檔案**: `skills/aft-bash-inspector/SKILL.md`
