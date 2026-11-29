@@ -1,5 +1,27 @@
 # ChangeHistory
 
+## 2026.11.29 08:37 link-codex-skills 新增 -Source 參數
+
+**類型**: 改進 · **檔案**: `scripts/link-codex-skills.ps1`
+
+### 問題 - source 寫死，無法手動指定
+
+`-Target` 可指定，但 source 只能從腳本位置推導（`$PSScriptRoot` 的父層 + `skills`），移動腳本或連結其他 repo 的技能時無法覆寫。
+
+### 根因 - 只有 Target 提供參數，Source 為隱含推導
+
+### 修改
+
+- 新增 `-Source` 參數；未給時沿用 `<repo>\skills`（在腳本本體解析，避免 `$PSScriptRoot` 在 param 預設值為空的問題）。
+- 以 `[IO.Path]::GetFullPath` 正規化，支援相對路徑。
+
+### 驗證
+
+- `-Source` 指向自訂目錄只列出該目錄的技能（1 筆 alpha）。
+- 不給 `-Source` 時行為不變（11 筆 linked）。
+
+---
+
 ## 2026.11.29 08:24 link-codex-skills 腳本逐項列出技能與功能說明
 
 **類型**: 改進 · **檔案**: `scripts/link-codex-skills.ps1`

@@ -20,6 +20,10 @@
 .PARAMETER Target
     Override the target skill directory.
 
+.PARAMETER Source
+    Override the skills source directory. Defaults to <repo>\skills, derived
+    from this script's location.
+
 .PARAMETER Force
     Replace an existing junction that points to a different location.
 
@@ -37,7 +41,8 @@ param(
     [switch]$Apply,
     [switch]$Force,
     [switch]$Full,
-    [string]$Target
+    [string]$Target,
+    [string]$Source
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,7 +51,13 @@ $ErrorActionPreference = 'Stop'
 $DescriptionWidth = 100
 
 $root = Split-Path -Parent $PSScriptRoot
-$sourceRoot = Join-Path $root 'skills'
+
+# Default source is <repo>\skills (parent of this script's folder). Resolve here
+# instead of a param default because $PSScriptRoot is empty in that context.
+if (-not $Source) {
+    $Source = Join-Path $root 'skills'
+}
+$sourceRoot = [IO.Path]::GetFullPath($Source)
 
 if (-not $Target) {
     $Target = if ($env:CODEX_HOME) {
