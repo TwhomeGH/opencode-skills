@@ -3,8 +3,9 @@ name: changelogkit-setup
 description: >-
   在任一 repo 接入 changelogkit（`.changelog.toml`、變更歷史 `Docs/ChangeHistory.md`、主 `TODO.md`、
   GitHub Pages 唯讀靜態站），或重新驗證既有接入時使用。會先確認 Python 環境是否已安裝 changelogkit，
-  或是否指定本地原始碼，再從實際來源的 `--help`／`capabilities`／`Docs/` 查當前指令與旗標，
-  不依賴技能內寫死的版本資訊。
+  或是否指定本地原始碼，再從實際來源的 `--help`／`capabilities`／`Docs/` 查當前指令與旗標；0.15.0
+  以後用 `info --json` 確認目標 repo 實際解析的 config／history／features／assets／sources，
+  不依賴技能內寫死的版本資訊或 README 猜測。
   Triggers: changelogkit, 接入變更歷史, ChangeHistory, Pages 靜態站, changelog 設定, 變更紀錄.
 ---
 
@@ -19,6 +20,7 @@ changelogkit 持續改版，旗標與設定欄位會變。技能若抄一份旗�
 
 - 每次接入都先解析工具來源，執行 `--help`，必要時讀該來源的 `Docs/usage.md`／`Docs/pages.md`。
 - 技能內只保留**跨版本穩定**的指令：`export`、`docs --check`、`--branch`、全域 `--locale` 的位置規則。
+  `info` 是 0.15.0+ 的路徑診斷介面，必須先確認版本；舊版不得假裝有這個指令。
 - 原始碼文件若與本技能衝突（例如工具自身 repo 用 editable 安裝），**以本技能的模板為準**：
   `Docs/pages.md` 描述的是 changelogkit 自己 repo 的流程，不是任意目標 repo 的建議做法。
 - 發現原始碼行為與技能描述不一致時，以原始碼為準，並在回報中指出落差。
@@ -124,6 +126,32 @@ Windows 的編碼與路徑細節見 `references/windows.md`。
 
 清單是人工維護的；如果某個新功能不在清單中，應以目前原始碼與 `--help` 為準，並在回報中指出清單落差。
 
+### 確認實際解析的 repo 設定（0.15.0+）
+
+解析到工具來源後，**在目標 repo 目錄**執行：
+
+```powershell
+changelogkit info --json
+```
+
+或使用本地原始碼：
+
+```powershell
+$env:PYTHONPATH = "<changelogkit-root>\src"
+$env:PYTHONUTF8 = "1"
+python -m changelogkit info --json
+```
+
+判讀方式：
+
+- `repoRoot` 必須等於目標 repo 根；不符表示目前工作目錄不對，或工具找到上層的設定檔，先修正 cwd。
+- `config.found` 為 false 代表使用預設值，不是錯誤；`config.path` 為 null 時不要假裝有設定檔。
+- `history.path`／`features.path`／`sources[].path` 是實際解析後的路徑；`exists: false` 要如實回報。
+- `assets.override` 為 null 代表用套件預設；`default` 是實際套件資產目錄。
+- `sources` 可能包含不存在的來源；不要像索引一樣默默略過，應在回報中列出 `missing`。
+
+`info` 自 **0.15.0** 起提供。`--version` 小於 0.15.0、或 `info` 回 unknown command 時，**不要用其他版本的輸出推論**；改用 `git rev-parse --show-toplevel`、實際讀 `.changelog.toml`、`--help` 與 `Docs/usage.md` 確認，並在回報中說明 fallback。
+
 ## 步驟 2：建立或合併 `.changelog.toml`
 
 最小可用設定見 `assets/changelog.toml.tpl`。決策順序：
@@ -142,9 +170,9 @@ Windows 的編碼與路徑細節見 `references/windows.md`。
 
 - 不存在才用 `assets/ChangeHistory.md.tpl` 建立骨架。**不要捏造紀錄**。
 - 解析規則（原始碼 `history.py`，跨版本大致穩定）：
-  - 標題格式是 `## YYYY.MM.DD [HH:MM] 標題`。**有日期標題時，只有這種行是條目邊界**；內文的 `## ` 會留在同一筆，不應再被當成新紀錄。
-  - 內文子標題請用 `###`；完全沒有日期標題的舊檔才會 fallback 把所有 `## ` 當成條目，供 `backfill-dates` 補日期。
-  - HTML 註解會被移除，但別在註解裡放 `## `。
+  - 標題格式是 `## YYYY.MM.DD [HH:MM] 標題`。**有日期標題時，只有這種行是條目邊界**；內文的 `##` 會留在同一筆，不應再被當成新紀錄。
+  - 內文子標題請用 `###`；完全沒有日期標題的舊檔才會 fallback 把所有 `##` 當成條目，供 `backfill-dates` 補日期。
+  - HTML 註解會被移除，但別在註解裡放 `##`。
 - 完成判準：檔案存在、`list` 能執行、筆數如實回報。**0 筆只能說「已建立骨架（0 筆）」**，不能說歷史已建立完成。
 - 要從 git log 回填，必須先取得明確同意；只寫能從 commit 證實的內容，日期用 commit 日期。
 - 有條目後用 `list`／`show <編號>` 確認解析內容與顯示一致。
@@ -192,6 +220,7 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 | 安裝狀態 | 先用 `changelogkit --version`／正確 Python 的 `-m changelogkit --version` 確認；原始碼資料夾不存在不等於未安裝 |
 | 文件來源 | 0.14.2+ 的 wheel 有 `changelogkit/docs/`；舊版改用 `--help`／`capabilities`，不得要求先拉原 repo |
 | `capabilities --json` | **0.13.3+** 才檢查：可解析 JSON；`version` 與 `--version` 一致；需要的功能 `id` 存在（不存在時已查 --help／Docs）。舊版沒有此指令時記為 fallback，不得假設能力 |
+| `info --json` | **0.15.0+** 才檢查：在目標 repo 執行；`repoRoot` 等於目標、`history`／`features`／`sources` 與實際檔案一致，缺少的項目已如實回報。舊版沒有此指令時記為 fallback |
 | `docs --check` | exit 0、無 ERROR；WARN 逐條說明（輸出格式為 `WARN  <訊息>`） |
 | 歷史檔 | 檔案存在；`list` 可執行；筆數如實回報（0 筆＝骨架） |
 | `export` | exit 0；首頁 `<h1>` 等於設定的 `title`；`<title>` 以 `project` 開頭 |
@@ -205,6 +234,8 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 
 **常見誤判**：`<title>` 是「`project` · 頁面名稱」，不是 `title` 欄位；`title` 只出現在 `<h1>`。
 拿 `<title>` 比對 `title` 會永遠失敗。
+
+`info` 在錯誤的工作目錄執行時，會顯示上層 repo 或預設值；先確認 `repoRoot`，不要用錯誤的 config／history 繼續接入。
 
 `export` 預設寫 repo 內 `_site/`：先把它加進 `.gitignore`。不想留產物就輸出到 repo 外的暫存目錄，
 兩種都算通過，但回報要說明實際落點。
