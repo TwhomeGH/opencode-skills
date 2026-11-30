@@ -5,16 +5,18 @@
 ## 先確認 Python 環境，不要先找原始碼
 
 「找不到原始碼資料夾」不等於「沒有安裝」。changelogkit 通常安裝在 Python 的
-site-packages，先找可執行的 console script：
+site-packages，優先執行技能內的 discovery：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\discover-changelogkit.ps1"
+```
+
+它會把 console script、`py -0p` 的多個 Python、`python -m` 與 `CHANGELOGKIT_SRC`
+集中成 `selected`／`candidates`／`notes`。只有腳本不可用時才手動檢查：
 
 ```powershell
 changelogkit --version
 changelogkit capabilities --json
-```
-
-若 PATH 上沒有，再找正確的 Python 環境：
-
-```powershell
 py -0p
 py -3.11 -m changelogkit --version
 python -m changelogkit --version
@@ -28,7 +30,7 @@ where.exe changelogkit
 - Windows Store Python 的套件可能在
   `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.*\LocalCache\local-packages`，
   不一定在 `%LOCALAPPDATA%\Programs\Python`。
-- **0.14.2+** 的 wheel 隨附 `changelogkit/docs/usage.md`、`pages.md`；舊版沒有時用
+- wheel 若隨附 `changelogkit/docs/usage.md`、`pages.md` 就直接讀；找不到時用
   `--help` 與 `capabilities`，不要要求使用者先拉原 repo。
 - 只有明確要驗證本地原始碼時，才設定 `CHANGELOGKIT_SRC` 或 `PYTHONPATH`；不要假設
   原始碼在某個固定磁碟（`C:`／`D:`／`F:`）。

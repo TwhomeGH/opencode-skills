@@ -3,8 +3,8 @@ name: changelogkit-setup
 description: >-
   在任一 repo 接入 changelogkit（`.changelog.toml`、變更歷史 `Docs/ChangeHistory.md`、主 `TODO.md`、
   GitHub Pages 唯讀靜態站），或重新驗證既有接入時使用。會先確認 Python 環境是否已安裝 changelogkit，
-  或是否指定本地原始碼，再從實際來源的 `--help`／`capabilities`／`Docs/` 查當前指令與旗標；0.15.0
-  以後用 `info --json` 確認目標 repo 實際解析的 config／history／features／assets／sources，
+  或是否指定本地原始碼，再從實際來源的 `--help`／`capabilities`／`Docs/` 查當前指令與旗標；
+  有 `info --json` 時用它確認目標 repo 實際解析的 config／history／features／assets／sources，
   不依賴技能內寫死的版本資訊或 README 猜測。
   Triggers: changelogkit, 接入變更歷史, ChangeHistory, Pages 靜態站, changelog 設定, 變更紀錄.
 ---
@@ -20,7 +20,7 @@ changelogkit 持續改版，旗標與設定欄位會變。技能若抄一份旗�
 
 - 每次接入都先解析工具來源，執行 `--help`，必要時讀該來源的 `Docs/usage.md`／`Docs/pages.md`。
 - 技能內只保留**跨版本穩定**的指令：`export`、`docs --check`、`--branch`、全域 `--locale` 的位置規則。
-  `info` 是 0.15.0+ 的路徑診斷介面，必須先確認版本；舊版不得假裝有這個指令。
+  `info` 是選配的路徑診斷介面；先嘗試，unknown command 就 fallback，不得假裝有這個指令。
 - 原始碼文件若與本技能衝突（例如工具自身 repo 用 editable 安裝），**以本技能的模板為準**：
   `Docs/pages.md` 描述的是 changelogkit 自己 repo 的流程，不是任意目標 repo 的建議做法。
 - 發現原始碼行為與技能描述不一致時，以原始碼為準，並在回報中指出落差。
@@ -51,96 +51,52 @@ changelogkit 持續改版，旗標與設定欄位會變。技能若抄一份旗�
   `project` 未設定可留白（工具預設用 repo 目錄名），不必為了湊欄位而推論改寫。
   合併完成後用 `git diff`（或等效的檔案差異）呈現變更內容。
 
-## 步驟 1：解析 changelogkit 來源
+## 步驟 1：找到實際的 changelogkit
 
-依序嘗試，找到就停：
-
-1. 環境變數 `CHANGELOGKIT_SRC`（指向 changelogkit repo 根目錄；只有在明確要驗證本地原始碼時使用）。
-2. **已安裝的 console script（先試這個）**：
-
-   ```powershell
-   changelogkit --version
-   changelogkit capabilities --json
-   ```
-
-   可執行且版本符合需求就使用；這通常就是使用者已安裝在 Python 環境的版本。
-
-3. **其他 Python 環境**：若 PATH 沒有 `changelogkit`，不要直接判定未安裝，依序檢查：
-
-   ```powershell
-   py -0p
-   py -3.11 -m changelogkit --version
-   python -m changelogkit --version
-   pip show changelogkit
-   where.exe changelogkit
-   ```
-
-   `python` 可能不是安裝套件的那個直譯器（例如 `python` 是 3.10、套件裝在 3.11）；
-   `python -m changelogkit` 失敗不代表沒有安裝。用 `Get-Command changelogkit`／
-   `where.exe changelogkit` 找到 console script 後，改用同一個 Python 環境；不要混用兩份安裝。
-   Windows Store Python 的套件可能在
-   `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.*\LocalCache\local-packages`，
-   不一定在 `%LOCALAPPDATA%\Programs\Python` 底下。
-4. **詢問使用者是否已有本地原始碼、路徑在哪**；不要假設固定磁碟或路徑（例如某個磁碟上的
-   `ChangeLogTools`）。可以從 `CHANGELOGKIT_SRC`、使用者指定路徑或 `git` 查詢取得；
-   不要逐一搜尋整個磁碟猜測。
-   若同時有安裝版與原始碼，選擇一個明確來源並在回報中寫出實際版本，不要靜默混用。
-5. 都沒有才安裝：解析最新 tag 後 `pip install "git+https://github.com/TwhomeGH/ChangeLogKit.git@<tag>"`
-   （**不要** `pip install -e`，也不要釘死舊版）。
-
-使用本地原始碼時，判定有效來源：`<root>/src/changelogkit/cli.py` 存在，並用：
+不要靠 `python -m changelogkit` 猜安裝。先執行技能目錄下的 discovery 腳本：
 
 ```powershell
-$env:PYTHONPATH = "<changelogkit-root>\src"
-$env:PYTHONUTF8 = "1"
-python -m changelogkit --version
-python -m changelogkit --help
-python -m changelogkit capabilities --json
+powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\discover-changelogkit.ps1"
 ```
 
-使用已安裝套件時不需要 `PYTHONPATH`，用 `changelogkit` 或「實際安裝該套件的 Python」
-執行 `-m changelogkit`。**0.14.2 以後的 wheel 隨附** `changelogkit/docs/usage.md` 與
-`changelogkit/docs/pages.md`，可用安裝該套件的 Python 找路徑：
+它會檢查 `CHANGELOGKIT_SRC`、PATH 上的 console script、`py -0p` 列出的每個 Python，以及目前的 `python -m`，輸出：
+
+- `selected`：後續固定使用的 command／args／env／version
+- `candidates`：所有找到的安裝，包含無效候選與錯誤訊息
+- `notes`：多個安裝、找不到安裝或其他環境問題
+
+使用 `selected` 執行後續命令；若候選帶有 `env`（例如本地原始碼的 `PYTHONPATH`），先設定再執行。**不要只用另一個 Python 的 `python -m` 驗證。** 多個有效安裝同時存在時，在回報中列出實際版本，不要混用。
+
+若腳本不存在或無法執行，照 `references/windows.md` 手動檢查；`python -m changelogkit` 失敗不代表未安裝，可能只是 `python` 指向另一個直譯器。只有在明確要驗證本地原始碼時才使用 `CHANGELOGKIT_SRC`；不要假設固定磁碟或固定 checkout 路徑。
+
+### 能力探測
+
+以 `selected` 執行：
 
 ```powershell
-python -c "import changelogkit, pathlib; print(pathlib.Path(changelogkit.__file__).parent / 'docs' / 'usage.md')"
+changelogkit capabilities --json
 ```
 
-舊版 wheel 或找不到 `docs/` 時，不要因此判定安裝無效，改用 `--help` 與
-`capabilities` 查；不要要求使用者先拉原 repo 才有文件。本地原始碼才讀
-`<root>/Docs/usage.md`、`Docs/pages.md`。
-Windows 的編碼與路徑細節見 `references/windows.md`。
+（若 selected 是 `py -V:3.11 -m changelogkit`，就照該 command／args 執行，不要換成另一個 `python`。）
 
-### 能力探測（必做）
+`capabilities` 是這個安裝版本的**已知功能索引**，不是完整規格：
 
-`capabilities --json` 是這個安裝版本的**已知功能索引**，不是完整規格：
+- 先確認 `version`；`features[].since` 是工具回報的版本資訊，不要另外在技能裡維護版本表。
+- 要使用某功能前先確認對應 `id` 存在；找不到時不要假設支援、也不要自行發明設定。
+- 指令不存在或回 unknown command 時，不要用其他版本的 `features` 推論；改用 `--help`、`Docs/usage.md`、`Docs/pages.md` 與原始碼，並回報實際版本與限制。
+- 清單是人工維護的；新功能未列在清單時，以目前原始碼與 `--help` 為準，並指出清單落差。
 
-- 先確認 `version`；`features` 內有 `since` 的項目，代表需要該版本以上。
-- 技能要使用某功能（例如 LAN、API 文件、TODO 自動偵測）前，先確認對應 `id` 存在。
-- 找不到對應 `id` 時，**不要假設支援、也不要自行發明設定**；依序檢查
-  `--help`、`Docs/usage.md`、`Docs/pages.md` 與原始碼。
-- `capabilities` 自 **0.13.3** 起提供。若 `--version` 小於 0.13.3，或指令回
-  `unknown command`，表示這個安裝沒有這份清單：不要用其他版本的 `features` 推論，
-  改用 `--help`、`Docs/usage.md`、`Docs/pages.md` 與原始碼判斷，並告知使用者實際版本與限制。
-  必要時才安裝最新 tag。
+已安裝 wheel 可能隨附 `changelogkit/docs/usage.md` 與 `pages.md`；找得到就讀，找不到時用 `--help`／`capabilities`，不要要求使用者先拉原 repo。本地原始碼才讀 `<root>/Docs/usage.md`、`Docs/pages.md`。
 
-清單是人工維護的；如果某個新功能不在清單中，應以目前原始碼與 `--help` 為準，並在回報中指出清單落差。
+### 確認實際解析的 repo 設定
 
-### 確認實際解析的 repo 設定（0.15.0+）
-
-解析到工具來源後，**在目標 repo 目錄**執行：
+在**目標 repo 目錄**用 selected command 執行：
 
 ```powershell
 changelogkit info --json
 ```
 
-或使用本地原始碼：
-
-```powershell
-$env:PYTHONPATH = "<changelogkit-root>\src"
-$env:PYTHONUTF8 = "1"
-python -m changelogkit info --json
-```
+若 selected 是本地原始碼，先依候選的 `env` 設定 `PYTHONPATH` 再執行。
 
 判讀方式：
 
@@ -148,9 +104,10 @@ python -m changelogkit info --json
 - `config.found` 為 false 代表使用預設值，不是錯誤；`config.path` 為 null 時不要假裝有設定檔。
 - `history.path`／`features.path`／`sources[].path` 是實際解析後的路徑；`exists: false` 要如實回報。
 - `assets.override` 為 null 代表用套件預設；`default` 是實際套件資產目錄。
-- `sources` 可能包含不存在的來源；不要像索引一樣默默略過，應在回報中列出 `missing`。
+- `sources` 可能包含不存在的來源；不要像索引一樣默默略過，應列出 `missing`。
+- `install` 是實際執行這個命令的版本、Python、module 與 PATH command；用於回報，不要拿它推論其他 Python 環境。
 
-`info` 自 **0.15.0** 起提供。`--version` 小於 0.15.0、或 `info` 回 unknown command 時，**不要用其他版本的輸出推論**；改用 `git rev-parse --show-toplevel`、實際讀 `.changelog.toml`、`--help` 與 `Docs/usage.md` 確認，並在回報中說明 fallback。
+`info` 不存在或回 unknown command 時，**不要用其他版本的輸出推論**；改用 `git rev-parse --show-toplevel`、實際讀 `.changelog.toml`、`--help` 與 `Docs/usage.md` 確認，並在回報中說明 fallback。
 
 ## 步驟 2：建立或合併 `.changelog.toml`
 
@@ -218,9 +175,9 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 | 檢查 | 通過條件 |
 | --- | --- |
 | 安裝狀態 | 先用 `changelogkit --version`／正確 Python 的 `-m changelogkit --version` 確認；原始碼資料夾不存在不等於未安裝 |
-| 文件來源 | 0.14.2+ 的 wheel 有 `changelogkit/docs/`；舊版改用 `--help`／`capabilities`，不得要求先拉原 repo |
-| `capabilities --json` | **0.13.3+** 才檢查：可解析 JSON；`version` 與 `--version` 一致；需要的功能 `id` 存在（不存在時已查 --help／Docs）。舊版沒有此指令時記為 fallback，不得假設能力 |
-| `info --json` | **0.15.0+** 才檢查：在目標 repo 執行；`repoRoot` 等於目標、`history`／`features`／`sources` 與實際檔案一致，缺少的項目已如實回報。舊版沒有此指令時記為 fallback |
+| 文件來源 | wheel 若隨附 `changelogkit/docs/` 就讀；沒有時改用 `--help`／`capabilities`，不得要求先拉原 repo |
+| `capabilities --json` | 命令存在才檢查：可解析 JSON；`version` 與 `--version` 一致；需要的功能 `id` 存在（不存在時已查 --help／Docs）。指令不存在時記為 fallback，不得假設能力 |
+| `info --json` | 命令存在才檢查：在目標 repo 執行；`repoRoot` 等於目標、`history`／`features`／`sources` 與實際檔案一致，缺少的項目已如實回報。指令不存在時記為 fallback |
 | `docs --check` | exit 0、無 ERROR；WARN 逐條說明（輸出格式為 `WARN  <訊息>`） |
 | 歷史檔 | 檔案存在；`list` 可執行；筆數如實回報（0 筆＝骨架） |
 | `export` | exit 0；首頁 `<h1>` 等於設定的 `title`；`<title>` 以 `project` 開頭 |
