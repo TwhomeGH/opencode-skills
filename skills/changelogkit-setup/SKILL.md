@@ -53,11 +53,16 @@ changelogkit 持續改版，旗標與設定欄位會變。技能若抄一份旗�
 
 ## 步驟 1：找到實際的 changelogkit
 
-不要靠 `python -m changelogkit` 猜安裝。先執行技能目錄下的 discovery 腳本：
+不要靠 `python -m changelogkit` 猜安裝。先執行技能目錄下的跨平台 discovery 腳本：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\discover-changelogkit.ps1"
+# Windows
+py -3 "<skill-dir>\scripts\discover_changelogkit.py"
+# macOS / Linux
+python3 "<skill-dir>/scripts/discover_changelogkit.py"
 ```
+
+Windows 也可用 `scripts\discover-changelogkit.ps1` 包裝；它只是呼叫同一個 Python 腳本。
 
 它會檢查 `CHANGELOGKIT_SRC`、PATH 上的 console script、`py -0p` 列出的每個 Python，以及目前的 `python -m`，輸出：
 

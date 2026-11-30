@@ -5,11 +5,13 @@
 ## 先確認 Python 環境，不要先找原始碼
 
 「找不到原始碼資料夾」不等於「沒有安裝」。changelogkit 通常安裝在 Python 的
-site-packages，優先執行技能內的 discovery：
+site-packages，優先執行技能內的跨平台 discovery：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<skill-dir>\scripts\discover-changelogkit.ps1"
+py -3 "<skill-dir>\scripts\discover_changelogkit.py"
 ```
+
+`discover-changelogkit.ps1` 只是 Windows 包裝，實際邏輯仍在 Python 腳本。
 
 它會把 console script、`py -0p` 的多個 Python、`python -m` 與 `CHANGELOGKIT_SRC`
 集中成 `selected`／`candidates`／`notes`。只有腳本不可用時才手動檢查：
