@@ -43,7 +43,7 @@
 
 ## 邊界
 
-- [ ] 教程內容留在 repo，沒有複製進 skill 或 MemoryKit。
+- [ ] 教程內容留在 repo，沒有複製進 skill 或跨專案知識庫。
 - [ ] 可重用的流程寫在 skill，沒有寫死特定 repo 指令。
-- [ ] MemoryKit 只存 path／baseline／status 這類薄事實。
+- [ ] 若有記憶工具，只存 path／baseline／status 這類薄事實；沒有就留在 README。
 - [ ] API reference、變更歷史與教程互相連結，沒有重複維護。

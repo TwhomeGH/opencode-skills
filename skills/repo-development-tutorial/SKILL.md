@@ -18,7 +18,7 @@ description: >-
 
 - API reference、完整架構文件或變更歷史。
 - 特定 repo 的建置指令本身；那些指令必須留在該 repo。
-- 把教程全文寫進 MemoryKit 或全域 skill。
+- 把教程全文寫進跨專案知識庫或 skill 本身。
 
 核心原則：
 
@@ -194,11 +194,11 @@ git worktree
 | --- | --- |
 | 教程全文、建置指令、repo 路徑 | 該 repo 的 tutorial 目錄 |
 | 通用教程格式、稽核流程 | 本 skill |
-| 專案決策、baseline、狀態事實 | MemoryKit `project:<name>` |
-| 跨專案且穩定的文件慣例 | 必要時才放 `domain:docs`；不要與 skill 重複 |
+| 專案決策、baseline、狀態事實 | repo 的入口 README；若專案已有記憶工具，只放薄事實 |
+| 跨專案且穩定的文件慣例 | 本 skill 或共用文件；不要與 skill 重複 |
 | API 細節 | 既有 API reference |
 
-MemoryKit 只存薄事實，例如：
+本 skill **不要求任何特定記憶工具存在**。若 host 或專案已有記憶工具（例如既有的 MCP 記憶服務），只適合存薄事實：
 
 ```text
 project:<name>  docs.tutorial / path = Docs/development/tutorial
@@ -206,7 +206,7 @@ project:<name>  docs.tutorial / baseline = <commit>
 project:<name>  docs.tutorial / status = learn1-done
 ```
 
-不要把整份教程貼進 MemoryKit，也不要把特定 repo 的指令寫進 skill。
+沒有這類工具時，path／baseline／status 直接留在 repo 的入口 README 或 status 表。不要把整份教程貼進跨專案記憶，也不要把特定 repo 的指令寫進 skill。
 
 ## 驗證清單
 
@@ -231,7 +231,7 @@ project:<name>  docs.tutorial / status = learn1-done
 | 直接叫讀者改部署分支 | 改用個人分支或 worktree |
 | 只寫「應該會成功」 | 補可執行驗證與預期輸出 |
 | code 改了但教程沒改 | 把 drift 稽核列入功能變更流程 |
-| 把所有知識塞進 MemoryKit | 教程留 repo，MemoryKit 只存薄事實 |
+| 把所有知識塞進跨專案記憶 | 教程留 repo；記憶工具只存 path／baseline／status |
 
 ## 參考模板
 
