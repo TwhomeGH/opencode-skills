@@ -164,6 +164,7 @@ changelogkit info --json
 - 本機先跑一次 `export` 驗證，再交給 CI。
 - 提醒使用者手動設定：repo **Settings → Pages → Source = GitHub Actions**。
 - **上傳 artifact 後先確認 `github-pages` artifact 可見，再 `deploy-pages`。** GitHub artifact API 可能短暫延遲；即使 upload step 已 finalized，deploy 仍可能回 `Found 0 artifact(s)`。workflow 需要 `actions: read`，並用 `gh api .../artifacts?name=github-pages` 輪詢（模板已內建）。第一次部署失敗時先看 upload step 是否真的成功，不要直接重貼 workflow。
+- **將 build（產生／上傳）與 deploy（查 artifact／部署）分成兩個 job。** `deploy-pages` 使用 Actions artifact 服務，與 REST 可見性不同步；同一 job 內立即查詢可能仍是 0 筆，job 邊界可避開。模板已採此結構。
 - **修改後先檢查 YAML 結構**：step 名稱不得重複；`with:` 只能掛在 `uses:` action step，不能掛在 `run:` step；再解析一次 YAML。CI 失敗時先讀失敗 run 的目前 workflow，不要用舊內容重貼步驟。
 
 ### 選配：外部 API 文件站
