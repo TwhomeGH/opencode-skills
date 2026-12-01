@@ -155,7 +155,7 @@ changelogkit info --json
   - 已有自製首頁 → 匯出到子目錄（例如 `site/changelog/`），不要覆蓋首頁。
   - 若 workflow 曾被其他 session 修改，先 `git log -1`／重新讀檔，再基於目前內容修改。
 - 只有「全新、沒有 Pages workflow」的 repo 才複製 `assets/pages.yml.tpl`，把 `<BRANCH>` 換成步驟 0 記下的實際分支。
-- 安裝步驟**每次解析最新 tag**，不釘死版本；需要可重現時用 repo 變數 `CHANGELOGKIT_REF` 覆寫。
+- 安裝步驟優先使用已發布的 PyPI 套件，預設 `pip install --upgrade changelogkit`；需要可重現時用 repo 變數 `CHANGELOGKIT_REF=<version>` 覆寫。不要假設套件未上 PyPI，也不要固定本機來源路徑。
 - `fetch-depth: 0` 必留（列 commits／diff 需要完整歷史）。
 - `export --branch` 必須等於 workflow 觸發分支。
 - **先匯出到暫存目錄，成功後再複製到部署目錄**（例如 `$RUNNER_TEMP/changelog` → `site/changelog`）。
@@ -163,6 +163,7 @@ changelogkit info --json
 - 若使用 Workflow 健康檢查的 runtime 查詢，export step 要設 `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`；Actions 不會自動提供這個環境變數，**也不要放進 `.changelog.toml`**。
 - 本機先跑一次 `export` 驗證，再交給 CI。
 - 提醒使用者手動設定：repo **Settings → Pages → Source = GitHub Actions**。
+- **上傳 artifact 後先確認 `github-pages` artifact 可見，再 `deploy-pages`。** GitHub artifact API 可能短暫延遲；即使 upload step 已 finalized，deploy 仍可能回 `Found 0 artifact(s)`。workflow 需要 `actions: read`，並用 `gh api .../artifacts?name=github-pages` 輪詢（模板已內建）。第一次部署失敗時先看 upload step 是否真的成功，不要直接重貼 workflow。
 - **修改後先檢查 YAML 結構**：step 名稱不得重複；`with:` 只能掛在 `uses:` action step，不能掛在 `run:` step；再解析一次 YAML。CI 失敗時先讀失敗 run 的目前 workflow，不要用舊內容重貼步驟。
 
 ### 選配：外部 API 文件站
@@ -189,6 +190,7 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 | 文件索引 | 文件頁數與 `docs --check` 的文件數一致；vendor 已排除，不是 0 |
 | 待辦頁 | 有 `TODO.md` 項目時，`development/todo.html` 存在且解析到數量 |
 | API 文件站 | 有設定時，動態／靜態的 `/api-docs/<mount>/index.html` 可取得且導覽有入口；`url` 外部站只需確認連結；Doxygen 產物不得位於 export 輸出目錄內 |
+| Pages artifact | 使用 `upload-pages-artifact` 後，`github-pages` artifact 已可見（或 workflow 有等待步驟與 `actions: read`）；不可只憑 upload step 綠燈就假設 deploy 一定找得到 |
 | workflow YAML | **有 Pages 才檢查**：用 YAML 解析器（例如 PyYAML）載入無語法錯誤；YAML 1.1 會把 `on:` 讀成 `True`，不影響判定；沒有 Pages 記為 N/A |
 | workflow 結構 | step 名稱唯一；沒有重複的 setup／install／export；`with:` 只出現在 `uses:` action step，不可掛在 `run:` step |
 | 接入狀態 | 只補缺少步驟；既有 `changelogkit` 安裝／匯出／首頁連結／`.gitignore`／`project` 不重複加，回報前先讀目前檔案 |
@@ -196,6 +198,8 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 
 **常見誤判**：`<title>` 是「`project` · 頁面名稱」，不是 `title` 欄位；`title` 只出現在 `<h1>`。
 拿 `<title>` 比對 `title` 會永遠失敗。
+
+`deploy-pages` 回 `Found 0 artifact(s)` 時，先確認 `upload-pages-artifact` 的 step 是否真的 finalized，並等待 artifact API；這通常是延遲，不是沒有 upload。
 
 `info` 在錯誤的工作目錄執行時，會顯示上層 repo 或預設值；先確認 `repoRoot`，不要用錯誤的 config／history 繼續接入。
 

@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read # deploy-pages 需要查詢本次 run 的 artifact
 
 concurrency:
   group: pages
@@ -30,19 +31,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      # 套件未上 PyPI：每次解析最新 tag，自動跟上 changelogkit 的更新。
-      # 需要可重現的建置時，在 repo 變數設定 CHANGELOGKIT_REF=<tag> 覆寫。
+      # changelogkit 已發布到 PyPI；預設裝最新版。
+      # 需要可重現的建置時，在 repo 變數設定 CHANGELOGKIT_REF=<version>（可帶 v）。
       - name: Install changelogkit
         env:
           CHANGELOGKIT_REF: ${{ vars.CHANGELOGKIT_REF }}
         run: |
           ref="${CHANGELOGKIT_REF:-}"
-          if [ -z "$ref" ]; then
-            ref="$(git ls-remote --tags --refs https://github.com/TwhomeGH/ChangeLogKit.git \
-              | awk -F/ '{print $NF}' | grep -E '^v[0-9]+(\.[0-9]+)*$' | sort -V | tail -1)"
+          if [ -n "$ref" ]; then
+            version="${ref#v}"
+            python -m pip install "changelogkit==$version"
+          else
+            python -m pip install --upgrade changelogkit
           fi
-          echo "Installing changelogkit@$ref"
-          python -m pip install "git+https://github.com/TwhomeGH/ChangeLogKit.git@$ref"
+          changelogkit --version
 
       - name: Export static site
         env:
@@ -65,6 +67,23 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # GitHub artifact API 可能短暫延遲；上傳成功後 deploy-pages 仍可能查到 0 筆。
+      # 先確認 github-pages artifact 可見，再部署。
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for attempt in $(seq 1 20); do
+            count=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?name=github-pages" --jq '.total_count' 2>/dev/null || true)
+            if [ "${count:-0}" -gt 0 ]; then
+              echo "github-pages artifact visible"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "github-pages artifact not visible after retries" >&2
+          exit 1
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
