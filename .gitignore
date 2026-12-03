@@ -4,3 +4,5 @@ Thumbs.db
 
 # changelogkit 靜態匯出產物
 _site/
+#其他原始樣板排除
+_tmp/

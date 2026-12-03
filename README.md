@@ -19,6 +19,10 @@ opencode 技能集，用於改善 Kotlin Multiplatform 開發體驗。
 | **aft-bash-inspector** | 檢視 AFT／OpenCode 背景 bash：列出執行中工作、看程序樹與輸出尾巴、即時跟隨 stdout／stderr（唯讀） |
 | **repo-development-tutorial** | repo 開發教程的結構、練習設計、指令驗證與 drift 稽核；教程內容留在各 repo，不寫死專案路徑 |
 
+## 真實案例
+
+[案例摘要索引](docs/cases/README.md) 記錄實際失誤、證據範圍與技能改進。原始會話保留於本機 `_tmp/`，不納入版本控制。
+
 ## 技能撰寫原則
 
 技能彼此**獨立載入**，agent 也無法得知使用者裝了哪些同儕技能。因此：
