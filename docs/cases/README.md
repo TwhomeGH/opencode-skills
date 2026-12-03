@@ -7,6 +7,7 @@
 | 案例 | 問題 | 對應技能 |
 |---|---|---|
 | [CASE-001：批次匯入檔名映射錯誤造成覆寫](case-001-batch-import-overwrite.md) | 錯誤索引、多來源指向相同目的檔、直接搬移與驗證不足 | [safe-file-cleanup](../../skills/safe-file-cleanup/SKILL.md) |
+| [CASE-002：驗證產物改放系統暫存](case-002-system-temp-artifacts.md) | 混淆產物保存與 Git 追蹤，造成追溯及清理邊界不清 | [project-artifact-management](../../skills/project-artifact-management/SKILL.md) |
 
 ## 新增案例的記錄方式
 
