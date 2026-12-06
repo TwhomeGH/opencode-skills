@@ -14,8 +14,8 @@ opencode 技能集，用於改善 Kotlin Multiplatform 開發體驗。
 | **safe-file-cleanup** | 準備刪除 / 清理本機檔案或資料夾時使用。依 Windows / macOS / Linux 送入系統回收站；無回收站時先確認永久刪除範圍 |
 | **project-artifact-management** | 檢查腳本、截圖、報告與中間產物的專案內選址及交接；區分保存位置與 Git 忽略／追蹤，避免可追溯成果散落系統 TEMP |
 | **git-worktree-safety** | Git worktree 生命週期與清理。預設送回收站、再 `git worktree prune`；稽核教學與腳本中的 `worktree remove`／`--force`／`rm -rf` 等直接刪除行為 |
-| **file-fix** | 寫入文件遇到問題時使用。退回指導使用者替換指定段落並說明前後差異，避免只為改檔而新建臨時腳本 |
-| **swift-test** | Swift 測試。非 macOS 環境預設跳過；已安裝 Swift 編譯器時可編譯檢查與執行 `swift test` |
+| **file-fix** | 原生寫入工具失敗時的 fallback。先診斷路徑／權限／鎖定／編碼，再提供最小 before／after；不用於路徑不存在、shell 錯誤或只是 review 原始碼 |
+| **swift-test** | 只在 Swift build／test／編譯錯誤或工具鏈檢查時使用。不以 `.swift` 副檔名觸發；非 macOS 的 Apple framework 專案只做靜態檢查並標記未執行 |
 | **changelogkit-setup** | 在任一新專案接入 changelogkit（設定、變更歷史、主待辦、Pages 靜態站）。旗標一律向來源的 `--help`／`Docs/` 查，避免版本漂移 |
 | **aft-bash-inspector** | 檢視 AFT／OpenCode 背景 bash：列出執行中工作、看程序樹與輸出尾巴、即時跟隨 stdout／stderr（唯讀） |
 | **repo-development-tutorial** | repo 開發教程的結構、練習設計、指令驗證與 drift 稽核；教程內容留在各 repo，不寫死專案路徑 |

@@ -1,5 +1,28 @@
 # ChangeHistory
 
+## 2026.12.07 04:58 收斂 swift-test 與 file-fix 觸發條件
+
+**類型**: 技能修正 · **檔案**: `skills/swift-test/SKILL.md`、`skills/file-fix/SKILL.md`、`README.md`
+
+### 問題
+
+- `swift-test` 的舊描述沒有排除「只是讀取或修改 `.swift` 檔案」，實際操作中一次 shell 指令失敗後，因路徑含 `.swift` 而載入無關的 Swift 測試技能，增加 context 噪音，也沒有先診斷原始錯誤。
+- `file-fix` 的舊描述過廣，任何「寫入文件問題」都可能觸發；沒有區分路徑不存在、shell 語法、權限、鎖定與編碼問題，也沒有要求修改後驗證。
+
+### 修改
+
+- `swift-test`：明定只用於 Swift build／test／compile 或工具鏈錯誤；不以副檔名觸發；非 macOS 的 Apple framework 專案只做靜態檢查並標記未執行；補上專案型態、最小驗證指令、失敗分類與回報邊界。
+- `file-fix`：只作為原生 edit／write 失敗後的 fallback；先診斷路徑、權限、鎖定與編碼；路徑不存在、shell 錯誤、測試失敗不適用；提供最小 before／after、Windows 編碼檢查與修改後驗證。
+- 同步更新 README 技能列表描述。
+
+### 驗證
+
+- `scripts/check-skill-paths.ps1`：13 個 SKILL.md 無 hardcoded paths。
+- 兩個技能的 frontmatter 已由 harness 重新載入，描述符合新的觸發範圍。
+- 未執行 Swift 編譯或檔案寫入實測；本次只修改技能觸發條件與流程。
+
+---
+
 ## 2026.11.29 08:37 link-codex-skills 新增 -Source 參數
 
 **類型**: 改進 · **檔案**: `scripts/link-codex-skills.ps1`
