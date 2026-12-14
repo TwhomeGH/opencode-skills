@@ -13,9 +13,10 @@ opencode 技能集，用於改善 Kotlin Multiplatform 開發體驗。
 | **windows-script-pitfalls** | Windows 腳本與編碼地雷。UTF-8/ANSI（cp950）編碼、BOM 需求、chcp、PowerShell 執行原則、引號轉義，以及 Python locale/.pth 陷阱 |
 | **safe-file-cleanup** | 準備刪除 / 清理本機檔案或資料夾時使用。依 Windows / macOS / Linux 送入系統回收站；無回收站時先確認永久刪除範圍 |
 | **project-artifact-management** | 檢查腳本、截圖、報告與中間產物的專案內選址及交接；區分保存位置與 Git 忽略／追蹤，避免可追溯成果散落系統 TEMP |
+| **subagent-orchestration** | 確認探索目標、限制輸出、分段委派與驗收、上下文交接及 LM Studio 實驗 |
 | **git-worktree-safety** | Git worktree 生命週期與清理。預設送回收站、再 `git worktree prune`；稽核教學與腳本中的 `worktree remove`／`--force`／`rm -rf` 等直接刪除行為 |
 | **file-fix** | 原生寫入工具失敗時的 fallback。先診斷路徑／權限／鎖定／編碼，再提供最小 before／after；不用於路徑不存在、shell 錯誤或只是 review 原始碼 |
-| **swift-test** | 只在 Swift build／test／編譯錯誤或工具鏈檢查時使用。不以 `.swift` 副檔名觸發；非 macOS 的 Apple framework 專案只做靜態檢查並標記未執行 |
+| **swift-test** | Swift 建置與測試、Apple 專案的來源辨識、共享契約與受影響目標驗收 |
 | **changelogkit-setup** | 在任一新專案接入 changelogkit（設定、變更歷史、主待辦、Pages 靜態站）。旗標一律向來源的 `--help`／`Docs/` 查，避免版本漂移 |
 | **aft-bash-inspector** | 檢視 AFT／OpenCode 背景 bash：列出執行中工作、看程序樹與輸出尾巴、即時跟隨 stdout／stderr（唯讀） |
 | **repo-development-tutorial** | repo 開發教程的結構、練習設計、指令驗證與 drift 稽核；教程內容留在各 repo，不寫死專案路徑 |
