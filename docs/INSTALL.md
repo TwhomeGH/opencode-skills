@@ -78,7 +78,7 @@ C:\Users\你的帳號\.config\opencode\
 
 ## 設定 Codex（選用）
 
-Codex 0.172 會讀兩個使用者 skill 位置：
+本工具預設盤點兩個使用者技能位置。實際載入範圍以當前 Codex 的技能清單為準。
 
 - `$CODEX_HOME/skills`（未設定時為 `~/.codex/skills`）
 - `~/.agents/skills`
@@ -90,15 +90,18 @@ Codex 0.172 會讀兩個使用者 skill 位置：
 # 只檢查
 .\scripts\link-codex-skills.ps1
 
-# 建立缺少的 junction
+# 只讀結構化報告
+.\scripts\link-codex-skills.ps1 -Json | ConvertFrom-Json
+
+# 僅建立缺少的 junction，完成後重新盤點
 .\scripts\link-codex-skills.ps1 -Apply
 ```
 
-- 只建立 junction，不複製檔案；`git pull` 後內容立即更新。
-- 不會覆蓋 Codex 自己的真實目錄；遇到同名目錄會列為 `Skipped`。
-- 既有的 junction 指到別的位置會列為 `Conflicts`；確認後才用 `-Force` 替換。
-- 來源 skill 被刪除時，`-Apply` 會清掉連到本 repo 的 stale junction。
-- 完成後用 Codex 的 `/skills` 確認；Codex 會自動偵測 skill 變更。
+- `Plan` 依來源列出已連結、待建立、其他位置已有同名技能（elsewhere）與衝突。已存在的實體目錄或其他連結不會被覆蓋。若來源無效、已有同名衝突或重複識別，停止整批新增。若中途失敗，保留已建立項目，重新盤點。
+- `Entries` 區分系統技能、實體技能、空目錄、其他項目與連結狀態。external-candidate 只表示存在 NOTICE.txt，來源與版本仍須另行核對。以簡單 YAML 標頭的 name 比對重複項，不執行技能或遞迴掃描整台機器。
+- `Backups` 只列目標旁的同名前綴備份目錄，不比較內容或授權回收。失效、來源消失、未知的連結只報告。舊版的 `-Force` 替換及 `-Apply` 自動移除已停用。
+- `-Target` 自訂時不自動加入其他位置，可用 `-AdditionalRoot` 傳入額外目錄陣列。這些目錄只比對、不寫入。
+- 正常盤點結束碼為 0，缺少連結、衝突、重複或損壞為 1。空目錄和備份本身不算錯誤。檔案連結正常後，另在新會話確認技能是否可用。
 
 `~/.agents/skills` 是另一個合法位置；若你選擇用它，請把 helper 的 `-Target` 指到
 那裡，並避免同時在 `~/.codex/skills` 建立同名連結。

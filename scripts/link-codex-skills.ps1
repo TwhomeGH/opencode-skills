@@ -1,87 +1,72 @@
 <#
 .SYNOPSIS
-    Link this repository's skills into Codex's user skill directory.
-
+    Audit Codex skill locations. Apply only creates missing junctions.
 .DESCRIPTION
-    Codex 0.172 discovers both $CODEX_HOME/skills and ~/.agents/skills. This
-    script manages one target to avoid duplicate skill names. Existing real
-    directories (Codex system or installed skills) are never replaced.
-
-    Default target: $env:CODEX_HOME\skills, otherwise ~/.codex\skills.
-
-    Every skill is listed with the description declared in its SKILL.md
-    frontmatter, together with its link status, so you can confirm exactly
-    which skills are (or will be) linked.
-
-.PARAMETER Apply
-    Create missing junctions and remove stale ones. Without this switch the
-    script only reports.
-
+    Read-only by default. Never deletes entries, follows backups recursively,
+    replaces competing links or changes a real directory. A local NOTICE is a
+    provenance hint, not proof of the publisher.
 .PARAMETER Target
-    Override the target skill directory.
-
+    Skill directory. Defaults to the Codex home skills directory.
 .PARAMETER Source
-    Override the skills source directory. Defaults to <repo>\skills, derived
-    from this script's location.
-
-.PARAMETER Force
-    Replace an existing junction that points to a different location.
-
+    Source skills directory in this repository.
+.PARAMETER AdditionalRoot
+    Other discovery roots to compare by declared skill name. Defaults to
+    the user agents skills directory only when Target is omitted.
+.PARAMETER Json
+    Emit a single inventory document. Exit 1 means attention is needed.
 .PARAMETER Full
-    Print full SKILL.md descriptions instead of truncating them.
-
+    Show untruncated descriptions in text mode.
+.PARAMETER Apply
+    Add missing links after a clean preflight. Existing entries are immutable.
 .EXAMPLE
-    .\scripts\link-codex-skills.ps1
-
-.EXAMPLE
-    .\scripts\link-codex-skills.ps1 -Apply
+    .\scripts\link-codex-skills.ps1 -Json
 #>
 [CmdletBinding()]
 param(
     [switch]$Apply,
-    [switch]$Force,
     [switch]$Full,
+    [switch]$Json,
     [string]$Target,
-    [string]$Source
+    [string]$Source,
+    [string[]]$AdditionalRoot
 )
 
 $ErrorActionPreference = 'Stop'
-
-# Descriptions longer than this are truncated unless -Full is given.
-$DescriptionWidth = 100
-
-$root = Split-Path -Parent $PSScriptRoot
-
-# Default source is <repo>\skills (parent of this script's folder). Resolve here
-# instead of a param default because $PSScriptRoot is empty in that context.
-if (-not $Source) {
-    $Source = Join-Path $root 'skills'
-}
-$sourceRoot = [IO.Path]::GetFullPath($Source)
-
+if (-not $Source) { $Source = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills' }
 if (-not $Target) {
-    $Target = if ($env:CODEX_HOME) {
-        Join-Path $env:CODEX_HOME 'skills'
-    } else {
-        Join-Path $HOME '.codex\skills'
+    $codex = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+    $Target = Join-Path $codex 'skills'
+    if (-not $PSBoundParameters.ContainsKey('AdditionalRoot')) {
+        $AdditionalRoot = @(Join-Path $HOME '.agents\skills')
     }
 }
-$Target = [IO.Path]::GetFullPath($Target)
 
-function Get-LinkTarget {
-    param([System.IO.FileSystemInfo]$Item)
+function Get-InventoryPath([string]$Path) {
+    $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+    return [IO.Path]::GetFullPath($resolved).TrimEnd('\','/')
+}
 
-    if (-not $Item.LinkType) {
-        return $null
+function Get-SkillName([string]$Directory) {
+    $file = Join-Path $Directory 'SKILL.md'
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
+    $lines = @(Get-Content -LiteralPath $file -Encoding UTF8 -TotalCount 80)
+    if ($lines[0] -ne '---') { return }
+    for ($i = 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^---\s*$') { break }
+        if ($lines[$i] -match '^name:\s*["'']?([a-zA-Z0-9._-]+)["'']?\s*(?:#.*)?$') {
+            return $matches[1]
+        }
     }
-    $value = $Item.Target
-    if ($value -is [array]) {
-        $value = $value[0]
+}
+
+function Get-InventoryLink($Item) {
+    $raw = @($Item.Target)[0]
+    if (-not $raw) { return }
+    $raw = $raw -replace '^\\\\\?\\', ''
+    if (-not [IO.Path]::IsPathRooted($raw)) {
+        $raw = Join-Path (Split-Path -Parent $Item.FullName) $raw
     }
-    if (-not $value) {
-        return $null
-    }
-    return [IO.Path]::GetFullPath(($value -replace '^\\\\\?\\', ''))
+    return [IO.Path]::GetFullPath($raw).TrimEnd('\','/')
 }
 
 function Get-SkillDescription {
@@ -132,145 +117,138 @@ function Get-SkillDescription {
     return $null
 }
 
-if (-not (Test-Path -LiteralPath $sourceRoot)) {
-    Write-Error "Skills directory not found: $sourceRoot"
-    exit 1
-}
-
-if (-not (Test-Path -LiteralPath $Target)) {
-    if ($Apply) {
-        New-Item -ItemType Directory -Path $Target -Force | Out-Null
-    } else {
-        Write-Output "Target does not exist: $Target"
-        Write-Output 'Run with -Apply to create it.'
-        exit 1
-    }
-}
-
-$skills = @(
-    Get-ChildItem -LiteralPath $sourceRoot -Directory |
-        Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'SKILL.md') } |
-        Sort-Object Name
-)
-
-$results = New-Object System.Collections.Generic.List[object]
-
-foreach ($skill in $skills) {
-    $linkPath = Join-Path $Target $skill.Name
-    $item = Get-Item -LiteralPath $linkPath -Force -ErrorAction SilentlyContinue
-    $status = $null
-    $conflictTarget = $null
-
-    if (-not $item) {
-        if ($Apply) {
-            New-Item -ItemType Junction -Path $linkPath -Target $skill.FullName | Out-Null
-            $status = 'linked'
-        } else {
-            $status = 'to-link'
-        }
-    } else {
-        $linkTarget = Get-LinkTarget $item
-        if ($linkTarget -and $linkTarget -ieq $skill.FullName) {
-            $status = 'linked'
-        } elseif ($item.LinkType) {
-            if ($Apply -and $Force) {
-                Remove-Item -LiteralPath $linkPath -Force
-                New-Item -ItemType Junction -Path $linkPath -Target $skill.FullName | Out-Null
-                $status = 'linked'
-            } else {
-                $status = 'conflict'
-                $conflictTarget = $linkTarget
+function Get-InventoryRow($Item, $Scope, $SourceRoot) {
+    $path = $Item.FullName
+    $link = $null
+    $id = $null
+    $kind = 'file'
+    if ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        $link = Get-InventoryLink $Item
+        $kind = 'foreign-link'
+        if (-not $link) { $kind = 'unknown-link' }
+        elseif (-not (Test-Path -LiteralPath $link)) {
+            $kind = if ((Split-Path -Parent $link) -eq $SourceRoot) { 'stale' } else { 'broken' }
+        } elseif ($Item.PSIsContainer) {
+            $id = Get-SkillName $path
+            if ($Item.LinkType -eq 'Junction' -and $link -eq (Join-Path $SourceRoot $Item.Name)) {
+                $kind = if ($id -ceq $Item.Name) { 'linked' } else { 'invalid-link' }
             }
-        } else {
-            $status = 'skipped'
+        }
+    } elseif ($Item.PSIsContainer) {
+        $id = Get-SkillName $path
+        if ($Scope -eq 'system') { $kind = 'system' }
+        elseif ($id) {
+            $kind = if (Test-Path -LiteralPath (Join-Path $path 'NOTICE.txt')) { 'external-candidate' } else { 'unmanaged' }
+        } elseif (Test-Path -LiteralPath (Join-Path $path 'SKILL.md')) { $kind = 'invalid' }
+        elseif (Get-ChildItem -LiteralPath $path -Force | Select-Object -First 1) { $kind = 'other' }
+        else { $kind = 'empty' }
+    }
+    [pscustomobject]@{ Scope=$Scope; Kind=$kind; Name=$Item.Name; Id=$id; Path=$path; Link=$link }
+}
+
+function Get-SkillInventory {
+    $rows = @(
+        foreach ($location in $locations) {
+            if (-not (Test-Path -LiteralPath $location.Path -PathType Container)) { continue }
+            foreach ($item in Get-ChildItem -LiteralPath $location.Path -Force) {
+                if ($item.Name -eq '.system' -and $item.PSIsContainer -and
+                    -not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                    foreach ($system in Get-ChildItem -LiteralPath $item.FullName -Directory -Force) {
+                        Get-InventoryRow $system 'system' $sourceRoot
+                    }
+                } else {
+                    Get-InventoryRow $item $location.Scope $sourceRoot
+                }
+            }
+        }
+    )
+    $duplicates = @($rows | Where-Object Id | Group-Object Id | Where-Object Count -gt 1 |
+        ForEach-Object { [pscustomobject]@{ Id=$_.Name; Paths=@($_.Group.Path) } })
+    $plan = @(
+        foreach ($skill in $sources) {
+            $matchesByPath = @($rows | Where-Object { $_.Scope -eq 'target' -and $_.Name -eq $skill.Name })
+            $matchesByName = @($rows | Where-Object { $_.Id -eq $skill.Name })
+            $status = if (-not $skill.Valid) { 'invalid-source' }
+                elseif ($matchesByPath.Count -and $matchesByPath[0].Kind -ne 'linked') { 'conflict' }
+                elseif ($matchesByName.Count -gt 1) { 'duplicate' }
+                elseif ($matchesByPath.Count) { 'linked' }
+                elseif ($matchesByName.Count) { 'elsewhere' }
+                else { 'to-link' }
+            [pscustomobject]@{ Name=$skill.Name; Status=$status; Source=$skill.Path; Description=$skill.Description }
+        }
+    )
+    $parent = Split-Path -Parent $Target
+    $prefix = (Split-Path -Leaf $Target) + '-backup-'
+    $backups = @(
+        if (Test-Path -LiteralPath $parent -PathType Container) {
+            Get-ChildItem -LiteralPath $parent -Directory -Force |
+                Where-Object { $_.Name.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } |
+                ForEach-Object { [pscustomobject]@{ Path=$_.FullName; LinkType=$_.LinkType } }
+        }
+    )
+    $blocked = @($plan | Where-Object Status -in 'invalid-source','conflict','duplicate')
+    $broken = @($rows | Where-Object Kind -in 'stale','broken','invalid-link','unknown-link','invalid')
+    [pscustomobject]@{
+        Source=$sourceRoot; Target=$Target; Roots=$locations; Plan=$plan; Entries=$rows
+        Duplicates=$duplicates; Backups=$backups
+        Blocked=($blocked.Count -gt 0 -or $duplicates.Count -gt 0)
+        Summary=[pscustomobject]@{
+            Linked=@($plan | Where-Object Status -eq 'linked').Count
+            Missing=@($plan | Where-Object Status -eq 'to-link').Count
+            Elsewhere=@($plan | Where-Object Status -eq 'elsewhere').Count
+            Conflicts=$blocked.Count; Broken=$broken.Count; Duplicates=$duplicates.Count; Backups=$backups.Count
         }
     }
-
-    $description = Get-SkillDescription (Join-Path $skill.FullName 'SKILL.md')
-    if ($description) {
-        $description = $description -replace '\*\*', ''
-    }
-
-    $results.Add([pscustomobject]@{
-        Name        = $skill.Name
-        Status      = $status
-        Target      = $conflictTarget
-        Description = $description
-    })
 }
 
-# Remove junctions owned by this repo whose source directory no longer exists.
-$stale = @()
-$sourcePrefix = $sourceRoot.TrimEnd('\') + '\'
-foreach ($item in @(Get-ChildItem -LiteralPath $Target -Force | Where-Object LinkType)) {
-    $linkTarget = Get-LinkTarget $item
-    if (-not $linkTarget) {
-        continue
-    }
-    if (-not $linkTarget.StartsWith($sourcePrefix, [StringComparison]::OrdinalIgnoreCase)) {
-        continue
-    }
-    $sourceName = Split-Path -Leaf $linkTarget
-    if (Test-Path -LiteralPath (Join-Path $sourceRoot $sourceName)) {
-        continue
-    }
-    $stale += $item
-    if ($Apply) {
-        Remove-Item -LiteralPath $item.FullName -Force
+$sourceRoot = Get-InventoryPath $Source
+$Target = Get-InventoryPath $Target
+if (-not $Target -or -not $sourceRoot -or $sourceRoot -eq $Target) { throw 'Invalid source or target' }
+$locations = @([pscustomobject]@{Path=$Target; Scope='target'})
+foreach ($extra in $AdditionalRoot) {
+    $path = Get-InventoryPath $extra
+    if ($path -and $path -notin $locations.Path) {
+        $locations += [pscustomobject]@{Path=$path; Scope='additional'}
     }
 }
-
-$linked = @($results | Where-Object { $_.Status -eq 'linked' })
-$toLink = @($results | Where-Object { $_.Status -eq 'to-link' })
-$conflicts = @($results | Where-Object { $_.Status -eq 'conflict' })
-$skipped = @($results | Where-Object { $_.Status -eq 'skipped' })
-
-$nameWidth = 16
-foreach ($r in $results) {
-    if ($r.Name.Length -gt $nameWidth) { $nameWidth = $r.Name.Length }
-}
-
-Write-Output "Codex skills target: $Target"
-Write-Output "Source: $sourceRoot"
-Write-Output ('Mode: ' + $(if ($Apply) { 'Apply' } else { 'Report only (use -Apply to create missing junctions)' }))
-Write-Output ''
-Write-Output "Skills ($($results.Count)):"
-
-foreach ($r in $results) {
-    $description = $r.Description
-    if (-not $description) {
-        $description = '(no description)'
-    } elseif (-not $Full -and $description.Length -gt $DescriptionWidth) {
-        $description = $description.Substring(0, $DescriptionWidth).TrimEnd() + '...'
+$sources = @(
+    foreach ($dir in Get-ChildItem -LiteralPath $sourceRoot -Directory | Sort-Object Name) {
+        $file = Join-Path $dir.FullName 'SKILL.md'
+        $description = Get-SkillDescription $file
+        $valid = ($dir.Name -match '^[a-z0-9]+(-[a-z0-9]+)*$' -and
+            -not ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+            $description -and (Get-SkillName $dir.FullName) -ceq $dir.Name)
+        [pscustomobject]@{Name=$dir.Name; Path=$dir.FullName; Valid=$valid; Description=$description}
     }
-
-    $line = '  {0}  {1}  {2}' -f $r.Status.PadRight(8), $r.Name.PadRight($nameWidth), $description
-    if ($r.Status -eq 'conflict' -and $r.Target) {
-        $line += " -> $($r.Target)"
+)
+if (-not $sources.Count) { throw "No skill directories in $sourceRoot" }
+$report = Get-SkillInventory
+if ($Apply -and -not $report.Blocked -and $report.Summary.Missing) {
+    if (-not (Test-Path -LiteralPath $Target)) { [IO.Directory]::CreateDirectory($Target) | Out-Null }
+    foreach ($entry in $report.Plan | Where-Object Status -eq 'to-link') {
+        $dest = Join-Path $Target $entry.Name
+        if (Test-Path -LiteralPath $dest) { throw "Target appeared: $dest" }
+        New-Item -ItemType Junction -Path $dest -Target $entry.Source | Out-Null
     }
-    Write-Output $line
+    $report = Get-SkillInventory
 }
-
-Write-Output ''
-Write-Output ('Summary: linked {0} | to-link {1} | conflicts {2} | skipped {3} | stale {4}' -f `
-    $linked.Count, $toLink.Count, $conflicts.Count, $skipped.Count, $stale.Count)
-
-if ($stale.Count -gt 0) {
-    Write-Output ''
-    Write-Output 'Stale links (source removed):'
-    $stale | ForEach-Object { Write-Output "  - $($_.Name)" }
+if ($Json) {
+    $report | ConvertTo-Json -Depth 6
+} else {
+    "Source: $sourceRoot"
+    "Target: $Target"
+    foreach ($entry in $report.Plan) {
+        $description = [string]$entry.Description
+        if (-not $Full -and $description.Length -gt 100) { $description = $description.Substring(0,100) + '...' }
+        '  {0,-14} {1,-32} {2}' -f $entry.Status,$entry.Name,$description
+    }
+    foreach ($row in $report.Entries | Where-Object Kind -ne 'linked') {
+        "  [$($row.Scope)/$($row.Kind)] $($row.Path) $($row.Link)"
+    }
+    foreach ($duplicate in $report.Duplicates) { "Duplicate $($duplicate.Id): $($duplicate.Paths -join ', ')" }
+    foreach ($backup in $report.Backups) { "Backup candidate: $($backup.Path)" }
+    "Summary: $($report.Summary)"
+    if ($report.Blocked) { 'Resolve conflicts before applying. No replacement or cleanup is performed.' }
 }
-
-if (-not $Apply -and ($toLink.Count + $conflicts.Count + $stale.Count) -gt 0) {
-    Write-Output ''
-    Write-Output 'Run with -Apply to create the to-link junctions.'
-    exit 1
-}
-
-if ($Apply -and $conflicts.Count -gt 0) {
-    Write-Output ''
-    Write-Output 'Conflicts remain; rerun with -Force only after checking the targets.'
-    exit 1
-}
-
+if ($report.Blocked -or $report.Summary.Missing -or $report.Summary.Broken) { exit 1 }
 exit 0
