@@ -27,7 +27,11 @@ if (-not $Root) {
 
 $pattern = '([A-Za-z]:\\|\\\\[A-Za-z]|/Users/|/home/|\$HOME/)'
 $skillsDir = Join-Path $Root 'skills'
-$files = @(Get-ChildItem $skillsDir -Recurse -Filter 'SKILL.md' -File -ErrorAction SilentlyContinue)
+$files = @(Get-ChildItem -LiteralPath $skillsDir -Recurse -Filter 'SKILL.md' -File -ErrorAction Stop)
+if ($files.Count -eq 0) {
+    Write-Error "No SKILL.md found under $skillsDir"
+    exit 1
+}
 $problems = @()
 
 foreach ($file in $files) {

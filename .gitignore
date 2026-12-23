@@ -6,3 +6,6 @@ Thumbs.db
 _site/
 #其他原始樣板排除
 _tmp/
+
+# Python 檢查工具的位元組碼
+/scripts/__pycache__/

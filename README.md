@@ -1,20 +1,23 @@
 # opencode-skills
 
-opencode 技能集，用於改善 Kotlin Multiplatform 開發體驗。
+可獨立安裝與組合使用的開發技能集。
 
 ## 技能列表
 
 | 技能 | 說明 |
 | ------ | ------ |
-| **kotlin-multiplatform-workspace** | 限制搜尋範圍到專案根目錄，避免全硬碟掃描導致 CPU 滿載 |
-| **translate-to-chinese** | 繁體中文（zh-TW）回覆翻譯 |
-| **filter-html-noise** | 預設啟用的 HTML 雜訊過濾技能。分析 HTML 時自動忽略無語義的視覺雜訊，保留業務邏輯相關內容 |
-| **clean-code** | 撰寫 / 修改原始碼時的註釋、可讀性與模塊化準則。文件註釋依語言格式（Swift-DocC、JSDoc、docstring、PowerShell comment-based help…），並含未列入語言的查找流程 |
+| **kotlin-multiplatform-workspace** | 辨識多平台建置、模組與來源集，依實際目標限定搜尋 |
+| **translate-to-chinese** | 依指定讀者與地區進行中文翻譯及在地化 |
+| **filter-html-noise** | 依分析目的精簡 HTML，保留互動、版面或語義證據 |
+| **explain-command-progress** | 依使用者要求說明操作目的、可驗證進度與重試方向 |
+| **clean-code** | 依修改內容核對公開契約、註釋、可讀性、模組化及單元測試意圖 |
+| **code-validation** | 依影響範圍選擇靜態分析、型別檢查、建置及行為測試，比對變更前後診斷 |
+| **version-verification** | 核對實際版本、官方支援與棄用政策，涵蓋當前、指定及歷史工具鏈 |
 | **windows-script-pitfalls** | Windows 腳本與編碼地雷。UTF-8/ANSI（cp950）編碼、BOM 需求、chcp、PowerShell 執行原則、引號轉義，以及 Python locale/.pth 陷阱 |
 | **safe-file-cleanup** | 準備刪除 / 清理本機檔案或資料夾時使用。依 Windows / macOS / Linux 送入系統回收站；無回收站時先確認永久刪除範圍 |
 | **project-artifact-management** | 檢查腳本、截圖、報告與中間產物的專案內選址及交接；區分保存位置與 Git 忽略／追蹤，避免可追溯成果散落系統 TEMP |
 | **subagent-orchestration** | 確認探索目標、限制輸出、分段委派與驗收、上下文交接及 LM Studio 實驗 |
-| **git-worktree-safety** | Git worktree 生命週期與清理。預設送回收站、再 `git worktree prune`；稽核教學與腳本中的 `worktree remove`／`--force`／`rm -rf` 等直接刪除行為 |
+| **git-worktree-safety** | Git worktree 生命週期與清理。核對回收結果、預演管理資料清理並保留分支；稽核教學與腳本中的 `worktree remove`／`--force`／`rm -rf` 等直接刪除行為 |
 | **file-fix** | 原生寫入工具失敗時的 fallback。先診斷路徑／權限／鎖定／編碼，再提供最小 before／after；不用於路徑不存在、shell 錯誤或只是 review 原始碼 |
 | **swift-test** | Swift 建置與測試、Apple 專案的來源辨識、共享契約與受影響目標驗收 |
 | **changelogkit-setup** | 在任一新專案接入 changelogkit（設定、變更歷史、主待辦、Pages 靜態站）。旗標一律向來源的 `--help`／`Docs/` 查，避免版本漂移 |
@@ -40,6 +43,24 @@ opencode 技能集，用於改善 Kotlin Multiplatform 開發體驗。
    - 需要可設定時：才用環境變數（例如 `OPENCODE_SKILLS_ROOT`）作第二順位
    - 都找不到：停用該 skill 並回報缺少的路徑，改用內建工具；不要猜路徑或全碟搜尋，必要時才詢問使用者
    - 以 `scripts/check-skill-paths.ps1` 驗證
+
+## 技能驗收
+
+- 每組技能單獨安裝時，應能依任務與專案證據運作。避免預設使用者語言、個人全域指令、已啟用的服務或同儕技能。工具不可用時說明替代檢查與缺口。
+- 以一個應觸發、一個不應觸發及一個缺少工具的案例審查。多組技能同時適用時重用仍有效的證據。版本條件應標明適用範圍，涉及變動時重查。
+- 下列工具只供維護者檢查技能庫，使用單一技能不需安裝。使用具備 PyYAML 的 Python 3.9 以上環境，或以 uv 執行內含依賴宣告的腳本。
+
+```sh
+uv run scripts/check_skills.py
+uv run --with PyYAML scripts/test_check_skills.py
+# 已有 PyYAML 時
+python scripts/check_skills.py
+python scripts/test_check_skills.py
+```
+
+預設以腳本所在儲存庫為根，另可傳入 `--root`。唯讀檢查技能目錄、YAML 名稱與描述、README 技能列表、Markdown 行內相對連結與常見本機路徑。範本中的路徑與版本、文件中的疑似版本、跨技能連結與部分強制載入措辭列為人工複核。退出碼 0 表示無阻斷錯誤，1 表示規則失敗，2 表示環境或輸入問題。
+
+這是靜態檢查，未涵蓋完整 Markdown 語法、錨點、線上資源、版本有效性或模型實際觸發行為。不要以提醒數量直接判定技能品質。另見[技能行為驗收](docs/skill-acceptance.md)及[版本提示複核紀錄](docs/cases/version-review-2026-12-23.md)。
 
 ## 安裝
 
