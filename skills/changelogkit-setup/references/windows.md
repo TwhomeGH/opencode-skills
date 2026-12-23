@@ -20,14 +20,15 @@ py -3 "<skill-dir>\scripts\discover_changelogkit.py"
 changelogkit --version
 changelogkit capabilities --json
 py -0p
-py -3.11 -m changelogkit --version
+# 若有多個環境，以 py -0p 列出的實際路徑設定 $PythonExe 再執行
+& $PythonExe -m changelogkit --version
 python -m changelogkit --version
-pip show changelogkit
+& $PythonExe -m pip show changelogkit
 where.exe changelogkit
 ```
 
 - `changelogkit` 可執行就是已安裝，不需要任何固定 checkout 路徑。
-- `python -m changelogkit` 失敗可能只是 `python` 指向另一個直譯器（例如 3.10，而套件在 3.11）。
+- `python -m changelogkit` 失敗可能只是 `python` 指向另一個直譯器。
 - 用 `Get-Command changelogkit`／`where.exe`／`pip show` 找到實際環境，不要混用兩份安裝。
 - Windows Store Python 的套件可能在
   `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python.*\LocalCache\local-packages`，
@@ -37,45 +38,31 @@ where.exe changelogkit
 - 只有明確要驗證本地原始碼時，才設定 `CHANGELOGKIT_SRC` 或 `PYTHONPATH`；不要假設
   原始碼在某個固定磁碟（`C:`／`D:`／`F:`）。
 
-## 不要對含非 ASCII 的路徑做 editable 安裝
+## 啟動時的路徑解碼問題
 
-`pip install -e <含中文的路徑>` 會把該路徑寫進 `site-packages` 的 `.pth`。Python 在 **cp950** 下以 locale 讀 `.pth`，遇到中文就 `UnicodeDecodeError`，直接 `Fatal Python error: init_import_site`——**任何 `python`／`pip` 指令都啟動不了**，比工具本身壞掉更難救。
-
-正確做法（擇一）：
-
-- 本地原始碼：用 `PYTHONPATH` 指向 `src/`，不安装。
-- 要全域指令：用非 editable 安裝（`pip install <路徑>`，複製進 site-packages，不產生 `.pth`）。
-- 臨時救援：`set PYTHONUTF8=1` 後再處理；或先刪掉出問題的 `.pth`。
+若啟動在讀取 `.pth` 時出現解碼錯誤，先核對失敗的直譯器、產生檔案的工具、實際位元組與讀取方式。路徑含非 ASCII 本身不足以判定故障。優先用既有隔離環境或單次程序的 UTF-8 模式比對。不要直接刪除環境檔、改全域設定或重新安裝。
 
 ## 主控台輸出
 
-`--help` 與錯誤訊息含中文時，cp950 視窗會顯示亂碼。執行前設：
-
-```powershell
-$env:PYTHONUTF8 = "1"
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
-```
-
-或該視窗先 `chcp 65001`。這只影響顯示，不改檔案內容。
+若只有終端顯示異常，先分辨程序輸出、重新導向與終端解碼。避免為調整顯示而改寫原始檔案。
 
 ## PowerShell 指令範本
 
 ```powershell
 # 已安裝套件（常態；不需要 PYTHONPATH）
-$env:PYTHONUTF8 = "1"
-cd <target-repo>
+Set-Location -LiteralPath $TargetRepo
 
 changelogkit --version
 changelogkit --help
-changelogkit --locale zh-TW export <output-dir> --branch <branch>
+changelogkit export "$OutputDir" --branch "$Branch"
 
 # 若 PATH 沒有 changelogkit，先找實際 Python 環境
 py -0p
-py -3.11 -m changelogkit --version
+# $PythonExe 為已核對的直譯器路徑
+& $PythonExe -m changelogkit --version
 
 # 本地原始碼（只有要驗證 checkout 時；路徑由 CHANGELOGKIT_SRC 或使用者提供）
-$env:PYTHONPATH = "<changelogkit-root>\src"
-python -m changelogkit --version
+# 只在指定的子程序套用探測結果中的環境，不修改目前工作階段。
 ```
 
 注意：

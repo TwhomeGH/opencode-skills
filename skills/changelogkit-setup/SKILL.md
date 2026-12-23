@@ -21,17 +21,13 @@ changelogkit 持續改版，旗標與設定欄位會變。技能若抄一份旗�
 - 每次接入都先解析工具來源，執行 `--help`，必要時讀該來源的 `Docs/usage.md`／`Docs/pages.md`。
 - 技能內只保留**跨版本穩定**的指令：`export`、`docs --check`、`--branch`、全域 `--locale` 的位置規則。
   `info` 是選配的路徑診斷介面；先嘗試，unknown command 就 fallback，不得假裝有這個指令。
-- 原始碼文件若與本技能衝突（例如工具自身 repo 用 editable 安裝），**以本技能的模板為準**：
-  `Docs/pages.md` 描述的是 changelogkit 自己 repo 的流程，不是任意目標 repo 的建議做法。
+- 區分工具自身開發流程與消費端整合需求。依目標專案、實際版本及官方支援選擇方式，模板只提供結構。
 - 發現原始碼行為與技能描述不一致時，以原始碼為準，並在回報中指出落差。
 
 ## 步驟 0：確認目標 repo
 
 - 以 `git -C <path> rev-parse --show-toplevel` 取得 repo 根。
-- 判定分支，順序如下：
-  1. `git symbolic-ref --short refs/remotes/origin/HEAD`（有 remote 時）
-  2. 否則 `git branch --show-current`
-  3. detached HEAD 或結果為空才問使用者
+- 先看指定發布分支與既有觸發設定。沒有明確設定時，核對遠端預設分支和目前分支。解析遠端追蹤參照時只移除對應的遠端前綴，保留分支中的斜線。候選衝突且無法判斷時先問。
 - **記下分支名**：`export --branch` 要用它，否則靜態站的 GitHub 連結會指向錯誤分支。
 - 檢查既有檔案：`.changelog.toml`、`Docs/ChangeHistory.md`（或既有 `CHANGELOG.md`）、`TODO.md`、`.github/workflows/pages.yml`、`.gitignore`、首頁／`site/index.html`。
 - **先探測目前狀態，再決定要不要改**：
@@ -76,43 +72,7 @@ Windows 也可用 `scripts\discover-changelogkit.ps1` 包裝；它只是呼叫�
 
 ### 能力探測
 
-以 `selected` 執行：
-
-```powershell
-changelogkit capabilities --json
-```
-
-（若 selected 是 `py -V:3.11 -m changelogkit`，就照該 command／args 執行，不要換成另一個 `python`。）
-
-`capabilities` 是這個安裝版本的**已知功能索引**，不是完整規格：
-
-- 先確認 `version`；`features[].since` 是工具回報的版本資訊，不要另外在技能裡維護版本表。
-- 要使用某功能前先確認對應 `id` 存在；找不到時不要假設支援、也不要自行發明設定。
-- 指令不存在或回 unknown command 時，不要用其他版本的 `features` 推論；改用 `--help`、`Docs/usage.md`、`Docs/pages.md` 與原始碼，並回報實際版本與限制。
-- 清單是人工維護的；新功能未列在清單時，以目前原始碼與 `--help` 為準，並指出清單落差。
-
-已安裝 wheel 可能隨附 `changelogkit/docs/usage.md` 與 `pages.md`；找得到就讀，找不到時用 `--help`／`capabilities`，不要要求使用者先拉原 repo。本地原始碼才讀 `<root>/Docs/usage.md`、`Docs/pages.md`。
-
-### 確認實際解析的 repo 設定
-
-在**目標 repo 目錄**用 selected command 執行：
-
-```powershell
-changelogkit info --json
-```
-
-若 selected 是本地原始碼，先依候選的 `env` 設定 `PYTHONPATH` 再執行。
-
-判讀方式：
-
-- `repoRoot` 必須等於目標 repo 根；不符表示目前工作目錄不對，或工具找到上層的設定檔，先修正 cwd。
-- `config.found` 為 false 代表使用預設值，不是錯誤；`config.path` 為 null 時不要假裝有設定檔。
-- `history.path`／`features.path`／`sources[].path` 是實際解析後的路徑；`exists: false` 要如實回報。
-- `assets.override` 為 null 代表用套件預設；`default` 是實際套件資產目錄。
-- `sources` 可能包含不存在的來源；不要像索引一樣默默略過，應列出 `missing`。
-- `install` 是實際執行這個命令的版本、Python、module 與 PATH command；用於回報，不要拿它推論其他 Python 環境。
-
-`info` 不存在或回 unknown command 時，**不要用其他版本的輸出推論**；改用 `git rev-parse --show-toplevel`、實際讀 `.changelog.toml`、`--help` 與 `Docs/usage.md` 確認，並在回報中說明 fallback。
+依實際安裝來源核對能力與生效的專案設定。缺少命令時改查同版說明，避免混用其他版本。 詳見 [能力探測](references/capabilities.md)。
 
 ## 步驟 2：建立或合併 `.changelog.toml`
 
@@ -148,34 +108,7 @@ changelogkit info --json
 
 ## 步驟 5：GitHub Pages（可選）
 
-先問使用者是否要；沒有 GitHub remote 就不提。要的話：
-
-- **先讀目前 workflow**，不要直接複製模板覆蓋。既有 `.github/workflows/pages.yml` 只在缺少時補步驟：
-  - 已有 `changelogkit` 安裝、Python setup 或 changelog export → 不要加第二份。
-  - 已有自製首頁 → 匯出到子目錄（例如 `site/changelog/`），不要覆蓋首頁。
-  - 若 workflow 曾被其他 session 修改，先 `git log -1`／重新讀檔，再基於目前內容修改。
-- 只有「全新、沒有 Pages workflow」的 repo 才複製 `assets/pages.yml.tpl`，把 `<BRANCH>` 換成步驟 0 記下的實際分支。
-- 安裝步驟優先使用已發布的 PyPI 套件，預設 `pip install --upgrade changelogkit`；需要可重現時用 repo 變數 `CHANGELOGKIT_REF=<version>` 覆寫。不要假設套件未上 PyPI，也不要固定本機來源路徑。
-- `fetch-depth: 0` 必留（列 commits／diff 需要完整歷史）。
-- `export --branch` 必須等於 workflow 觸發分支。
-- **先匯出到暫存目錄，成功後再複製到部署目錄**（例如 `$RUNNER_TEMP/changelog` → `site/changelog`）。
-  changelogkit 匯出前會清理目標；直接寫入已部署目錄時，匯出失敗會把舊頁刪掉。
-- **export step 必須設 `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`**，否則 `development/workflows.html` 的 runtime 會全部是 `unknown`（頁面本身沒錯，是查不到 `action.yml`）。Actions 不會自動提供這個環境變數，**也不要放進 `.changelog.toml`**。沒有 workflows 目錄時可省略。
-- 本機先跑一次 `export` 驗證，再交給 CI。
-- 提醒使用者手動設定：repo **Settings → Pages → Source = GitHub Actions**。
-- **上傳 artifact 後先確認 `github-pages` artifact 可見，再 `deploy-pages`。** GitHub artifact API 可能短暫延遲；即使 upload step 已 finalized，deploy 仍可能回 `Found 0 artifact(s)`。workflow 需要 `actions: read`，並用 `gh api .../artifacts?name=github-pages` 輪詢（模板已內建）。第一次部署失敗時先看 upload step 是否真的成功，不要直接重貼 workflow。
-- **將 build（產生／上傳）與 deploy（查 artifact／部署）分成兩個 job。** `deploy-pages` 使用 Actions artifact 服務，與 REST 可見性不同步；同一 job 內立即查詢可能仍是 0 筆，job 邊界可避開。模板已採此結構。
-- **修改後先檢查 YAML 結構**：step 名稱不得重複；`with:` 只能掛在 `uses:` action step，不能掛在 `run:` step；再解析一次 YAML。CI 失敗時先讀失敗 run 的目前 workflow，不要用舊內容重貼步驟。
-
-### 選配：外部 API 文件站
-
-repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站時，可選擇接入；沒有設定就完全維持現狀。
-
-- 使用 `[[tool.changelog.api]]`，可同時設定多個站點；`html` 指向本機 HTML 目錄，`url` 指向外部站（二選一）。
-- `embed` 預設 `false`；靜態站預設只外連，要複製本機產物才設 `true`。多個站點會收成「API 文件」下拉。
-- `kind` 是選填的 adapter 提示，純掛載不需要；目前只有掛載，tagfile／`objects.inv` 的符號深連結尚未內建，實際欄位以來源 `Docs/usage.md` 為準。
-- **Doxygen 產物不可放在 export 輸出目錄內**（例如 `_site/api`），否則匯出前清理會刪掉它；請輸出到獨立目錄（例如 `build/doxygen/html`）。
-- 若 Pages 要 `embed`：先產生 API，再跑 `export`；CI 先 `mkdir -p` 輸出父目錄（舊版 Doxygen 不會自動建立巢狀目錄），最後確認 `_site/api-docs/<mount>/index.html`。
+只有要求 Pages 或外部文件站時才讀。沿用現有流程，採用模板前查證各 Action、工具環境與部署目標的相容性，依專案選語系。產生設定與發布分開授權。 詳見 [步驟 5：GitHub Pages（可選）](references/pages.md)。
 
 ## 步驟 6：驗證門檻（沒過不得回報完成）
 
@@ -193,7 +126,7 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 | API 文件站 | 有設定時，動態／靜態的 `/api-docs/<mount>/index.html` 可取得且導覽有入口；`url` 外部站只需確認連結；Doxygen 產物不得位於 export 輸出目錄內 |
 | Pages artifact | 使用 `upload-pages-artifact` 後，`github-pages` artifact 已可見（或 workflow 有等待步驟與 `actions: read`）；不可只憑 upload step 綠燈就假設 deploy 一定找得到 |
 | Workflow health | 有 workflows 且啟用 runtime 查詢時，export step 有 `GITHUB_TOKEN`；`development/workflows.html` 的 unknown 為 0，或已如實記錄 no-auth／runtime-disabled |
-| workflow YAML | **有 Pages 才檢查**：用 YAML 解析器（例如 PyYAML）載入無語法錯誤；YAML 1.1 會把 `on:` 讀成 `True`，不影響判定；沒有 Pages 記為 N/A |
+| workflow YAML | 有 Pages 才檢查。確認沒有未替換欄位，使用保留字串鍵的解析方式檢查 `on`、分支及工作內容。另查 Actions 語法與執行結果，單純 YAML 可解析不足以驗收。 |
 | workflow 結構 | step 名稱唯一；沒有重複的 setup／install／export；`with:` 只出現在 `uses:` action step，不可掛在 `run:` step |
 | 接入狀態 | 只補缺少步驟；既有 `changelogkit` 安裝／匯出／首頁連結／`.gitignore`／`project` 不重複加，回報前先讀目前檔案 |
 | `git status` | 只有預期的新增／修改檔；`_site/` 不得出現（已 gitignore 或輸出到 repo 外） |
@@ -216,7 +149,7 @@ repo 已有 Doxygen、Sphinx、Go doc、pdoc 等產生的 HTML 或外部 API 站
 
 - 不代替使用者決定歷史內容、不改既有 TODO 條目、不把 `_site` 提交進 repo。
 - 不自動產生 `Docs/community.md`（工具刻意維持唯讀，需明示 `community-init`）。
-- 不在中文路徑做 `pip install -e`（會產生含非 ASCII 的 `.pth`，cp950 下 Python 直接起不來）。
+- 不因路徑語言推定安裝會失敗。遇到啟動解碼問題時，依 [Windows 環境排查](references/windows.md) 核對實際直譯器及安裝方式。
 - 不假設 repo 一定有 Pages，也不把 Pages 當成接入的必要條件。
 - 不把「某個固定原始碼路徑不存在」當成「changelogkit 未安裝」；
   先查 Python 環境的 `python -m changelogkit`。

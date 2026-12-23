@@ -4,14 +4,13 @@ name: "Pages"
 
 on:
   push:
-    branches: [<BRANCH>]
+    branches: ['<BRANCH>']
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  actions: read # deploy-pages 需要查詢本次 run 的 artifact
+  actions: read
+  pages: read
 
 concurrency:
   group: pages
@@ -19,20 +18,21 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref_type == 'branch' && github.ref_name == '<BRANCH>'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@<CHECKOUT_REF>
         with:
           fetch-depth: 0 # 需要完整歷史才能列 commits 與 diff
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@<SETUP_PYTHON_REF>
         with:
-          python-version: "3.12"
+          python-version: "<PYTHON_VERSION>"
 
       # changelogkit 已發布到 PyPI；預設裝最新版。
-      # 需要可重現的建置時，在 repo 變數設定 CHANGELOGKIT_REF=<version>（可帶 v）。
+      # 需要固定版本時，將 repo 變數 CHANGELOGKIT_REF 設為已驗證的版本號（可帶 v）。
       - name: Install changelogkit
         env:
           CHANGELOGKIT_REF: ${{ vars.CHANGELOGKIT_REF }}
@@ -47,21 +47,29 @@ jobs:
           changelogkit --version
 
       - name: Export static site
+        id: export_site
         env:
           # GITHUB_TOKEN 不是 Actions 預設環境變數；Workflow 健康檢查需要它。
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: changelogkit --locale zh-TW export _site --branch <BRANCH>
+        run: |
+          output="$(mktemp -d "$RUNNER_TEMP/changelog.XXXXXXXX")"
+          changelogkit export "$output" --branch "$GITHUB_REF_NAME"
+          printf 'path=%s\n' "$output" >> "$GITHUB_OUTPUT"
 
       - name: Configure Pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@<CONFIGURE_PAGES_REF>
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@<UPLOAD_PAGES_REF>
         with:
-          path: _site
+          path: ${{ steps.export_site.outputs.path }}
 
   deploy:
     needs: build
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -86,4 +94,4 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@<DEPLOY_PAGES_REF>
