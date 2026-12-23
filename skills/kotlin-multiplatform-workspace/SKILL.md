@@ -1,31 +1,13 @@
 ---
 name: kotlin-multiplatform-workspace
 description: >-
-  For Kotlin Multiplatform (KMP) workspaces such as animeko or mediamp: detect the
-  project root from the session cwd or git root, then scope grep/glob/rg to it
-  instead of the home directory. Triggers: animeko, mediamp, Kotlin, KMP, Gradle, Android.
+  辨識 Kotlin Multiplatform（KMP）建置邊界、模組、target 與 source set，或縮小其搜尋範圍時使用。
+  僅出現 Kotlin、Android 或 Gradle 不足以判定為多平台專案。
 ---
 
-# Kotlin Multiplatform Workspace
+# Kotlin Multiplatform 工作區
 
-## 判定專案根目錄
-
-不要假設固定路徑（也不要寫死任何人的家目錄）。依序判斷：
-
-1. 目前 session 的專案根目錄：`git rev-parse --show-toplevel`，或 agent 提供的 cwd
-2. cwd 不是 KMP 專案時，往上找含 `settings.gradle.kts` 或 `build.gradle.kts` 的目錄
-3. 兩者都沒有 → 這個 skill 不適用，停止套用；不要改去掃描家目錄
-
-KMP 判定：`settings.gradle.kts` 或模組的 `build.gradle.kts` 含 `kotlin("multiplatform")`
-或 `org.jetbrains.kotlin.multiplatform`。
-
-使用者提到 animeko／mediamp 但 cwd 不在專案內時，先問一次專案路徑，或請使用者切到該目錄；
-不要用硬編碼的家目錄路徑去猜。
-
-## 搜尋規則
-
-- **grep/glob**：`path` 一律設為上面找到的專案根目錄
-- **shell 的 rg**：先 cd 到專案根目錄，不要從家目錄開始
-- 不要掃描 `%USERPROFILE%`／`~`；除非使用者明確指定
-- Kotlin 符號查詢：`grep` 搭配 `include: "*.kt"` 與專案根目錄
-- Gradle 依賴：看 `build.gradle.kts`／`settings.gradle.kts`
+1. 先看指定位置、工作目錄與倉庫邊界。從目標模組向上定位 Gradle settings 與建置入口，涵蓋 Kotlin DSL 和 Groovy DSL。多個建置、子專案或 included build 各自核對，Git 根目錄不一定是建置根目錄。
+2. 從生效的外掛確認多平台能力。遇到 alias 時查對應 version catalog，遇到慣例外掛時追到建置邏輯。僅宣告而未套用的外掛或單一目錄名稱不能證明模組類型。
+3. 核對實際啟用的 target、source set 相依關係、自訂來源目錄和測試。從本次目標與共享來源開始，依消費關係擴大。不能假定所有平台或預設目錄都存在。
+4. 證據不足時標記未知，候選影響決策時問目標模組。避免掃描家目錄或整個磁碟。若是一般單平台專案，回到該建置的慣例。

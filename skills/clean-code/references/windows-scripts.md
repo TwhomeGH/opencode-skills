@@ -19,7 +19,7 @@
 .PARAMETER Path
     參數說明。
 .EXAMPLE
-    PS> Get-Thing -Path C:\data
+    PS> Get-Thing -Path $InputDirectory
 #>
 function Get-Thing {
     [CmdletBinding()]

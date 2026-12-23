@@ -1,12 +1,9 @@
 ---
 name: clean-code
 description: >-
-  Use when writing, editing, reviewing, or refactoring source code in any language.
-  Enforces doc comments for public APIs (Swift-DocC, JSDoc/TSDoc, Python docstrings,
-  rustdoc, godoc, KDoc, Javadoc, C# XML), inline comments that explain why,
-  parameter/return documentation, and readable formatting (logical grouping, blank
-  lines, no monolithic blocks). Also covers when to extract or split code into shared
-  modules, and readable test descriptions and runner display names. Triggers: 註釋, 可讀性, 參數說明, doc comment, JSDoc, Swift-DocC, docstring, modularize.
+  撰寫、修改、審查或重構任何語言的程式碼與單元測試時使用。
+  檢查公開契約、註釋、參數與回傳說明、可讀性、模組化、測試意圖及執行名稱。
+  Use for code review, doc comments, refactoring and test documentation.
 ---
 
 # Clean Code：註釋、可讀性與模塊化
@@ -26,9 +23,9 @@ description: >-
 
 描述「這個 API 是什麼、怎麼用」，供 IDE 提示與文件生成。
 
-- **必須有**：public / exported API、套件或模組入口、複雜演算法、有非顯而易見副作用或錯誤條件的函式、公開類別與屬性。
+- 依實際對外契約補文件，涵蓋供呼叫端使用的 API、入口與非直覺限制。僅為框架註冊而公開的回呼或測試，依用途說明觸發條件或案例意圖，避免套用空泛模板。
 - **不需要**：trivial 的私有 one-liner（如 `getName`、單純 getter / setter）。
-- **必含**：參數、回傳、會拋出的錯誤（若語言慣例如此），以及必要的使用範例。格式依語言 → 見下方分派表。
+- 依介面實際具有的參數、回傳、錯誤及必要範例撰寫。格式依語言 → 見下方分派表。
 
 ### 2. 行內註釋（inline comment）— 解釋「為什麼」
 
@@ -98,7 +95,14 @@ description: >-
 
 ## 完成前自檢
 
-- [ ] 新增 / 修改的 public API 有 doc comment，且含參數與回傳說明？
+逐段對照本次差異與相鄰文件。修改任務直接補齊必要說明，審查任務指出位置與缺口。避免批次重寫無關舊碼。
+
+- [ ] 新模組或類別的責任、必要的初始化與釋放順序是否清楚？共用介面改動是否同步更新呼叫範例與過期註釋？
+- [ ] 涉及數值、空值、非同步或共享狀態時，是否交代單位、有效範圍、缺值語意、取消行為或資源所有權等適用條件？
+- [ ] 回歸與邊界測試是否能看出要防止的失敗、關鍵前提、預期結果與門檻依據？不清楚原因時先查契約，不編造歷史。
+- [ ] 行為改動是否有對應斷言？確認有適用的驗證證據，缺少時執行相關檢查或說明限制。
+
+- [ ] 實際對外 API 是否有符合契約的文件？
 - [ ] 註釋解釋意圖（why），且與程式碼一致？
 - [ ] 邏輯區塊之間有分段、沒有擠成一坨？
 - [ ] 沒有可抽出的重複邏輯？抽出後舊碼已刪除？

@@ -4,14 +4,22 @@
 
 ## 三種資訊各自負責什麼
 
-- **顯示描述**：以主要使用語言表達條件與預期行為，例如「來源 PTS 無效時保持未知，不以到達時間替代」。
+- **顯示描述**：以主要使用語言表達條件與預期行為，例如「到達截止時間即失效」。
 - **測試識別**：保留 Suite／函數名或框架 test ID，供搜尋、篩選重跑與定位；採既有識別符慣例。
 - **註釋**：說明為何需要這個案例、fixture 的重要前提、非直覺斷言與門檻依據。名稱足夠時不用重複註釋；框架註冊的測試不因 public／exported 就一律堆上 API 文件模板。
+
+## 修改測試時
+
+- 先用一句話回答「哪個條件下，哪種錯誤行為應讓測試失敗？」再檢查斷言能否區分對錯。若只檢查沒有拋錯，確認這就是契約所要求的結果。
+- 回歸背景寫在案例旁。共用前提寫在 fixture 旁。精度、等待或重試門檻的理由寫在設定值或斷言旁。跳過測試時交代原因與恢復條件，未知就明示。
+- 例如契約規定截止瞬間失效，測試名稱可寫「到達截止時間即失效」。採用固定時鐘時，可補註「固定在截止瞬間，避免排程延遲掩蓋等號判斷錯誤」。搭配截止前仍有效的斷言，排除永遠回傳失效的實作。
+
+## 執行結果
 
 CI 期望呈現（不是所有框架原生輸出格式）：
 
 ```text
-來源 PTS 無效時保持未知 — VideoFrameTraceTests.invalidPTSRemainUnknown [kind=invalid]
+到達截止時間即失效 — ExpirationTests.expiresAtDeadline [time=exact]
 ```
 
 若 reporter 已提供完整 ID，不再在描述中重複函數名。若只呈現描述而難以定位，可以在標題加入穩定函數名；函數更名時同步更新。沒有具名函數的 test closure 使用 suite／檔案位置定位，不捏造函數名。
@@ -35,7 +43,7 @@ CI 期望呈現（不是所有框架原生輸出格式）：
 
 ## 註釋應補充的內容
 
-- fixture 的有效性：若測「有效 PTS 傳遞」，資料必須真的帶有效 PTS；測無效值則明確驗證未知，而非比較 NaN 相等。
+- fixture 的有效性：測試截止邊界時，確保資料在其他條件下有效，避免因另一條規則提前失效而誤判通過。
 - 時間相關測試：門檻、容許誤差與等待上限的理由；避免把模擬器速度當成產品行為。
 - 回歸測試：原來錯在哪個情境、斷言防止哪項退化；不只描述目前實作細節。
 - 驗證邊界：單元測試不代表網路送達、實機穩定性或內容同步通過。
@@ -52,7 +60,7 @@ CI 期望呈現（不是所有框架原生輸出格式）：
 - [Swift Testing 顯示名稱](https://docs.swift.org/latest/documentation/testing/definingtests/)
 - [pytest 參數案例 ID](https://docs.pytest.org/en/stable/example/parametrize.html)
 - [unittest TestCase.shortDescription](https://docs.python.org/3/library/unittest.html#unittest.TestCase.shortDescription)
-- [JUnit Jupiter 使用指南](https://docs.junit.org/5.12.1/user-guide/index.html)
+- [JUnit 文件入口](https://junit.org/)（依專案版本選擇使用指南）
 - [Go 子測試](https://go.dev/blog/subtests)
 
 先確認專案版本；以上參考不是要求升級框架。

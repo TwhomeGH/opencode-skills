@@ -36,7 +36,6 @@ fun multiply(a: BigDecimal, b: BigDecimal): BigDecimal
  * @param b 右運算元，不可為 {@code null}。
  * @return 乘積。
  * @throws ArithmeticException 若結果無法表示。
- * @since 1.2
  */
 public BigDecimal multiply(BigDecimal a, BigDecimal b)
 ```
