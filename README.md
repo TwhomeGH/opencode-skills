@@ -13,6 +13,8 @@
 | **clean-code** | 依修改內容核對公開契約、註釋、可讀性、模組化及單元測試意圖 |
 | **code-validation** | 依影響範圍選擇靜態分析、型別檢查、建置及行為測試，比對變更前後診斷 |
 | **version-verification** | 核對實際版本、官方支援與棄用政策，涵蓋當前、指定及歷史工具鏈 |
+| **technology-selection** | 比較既有做法與替代技術，按需求、總成本、退出風險及可驗證條件決定是否採用 |
+| **github-actions** | 設計與診斷 GitHub Actions，核對觸發、權限、執行環境、產物交接及驗收證據 |
 | **windows-script-pitfalls** | Windows 腳本與編碼地雷。UTF-8/ANSI（cp950）編碼、BOM 需求、chcp、PowerShell 執行原則、引號轉義，以及 Python locale/.pth 陷阱 |
 | **safe-file-cleanup** | 準備刪除 / 清理本機檔案或資料夾時使用。依 Windows / macOS / Linux 送入系統回收站；無回收站時先確認永久刪除範圍 |
 | **project-artifact-management** | 檢查腳本、截圖、報告與中間產物的專案內選址及交接；區分保存位置與 Git 忽略／追蹤，避免可追溯成果散落系統 TEMP |
