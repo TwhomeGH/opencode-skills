@@ -1,5 +1,15 @@
 # ChangeHistory
 
+## 2026.12.24 12:23 新增遊戲引擎開發與歷史工具鏈維護技能
+
+**類型**: 技能與驗收 · **檔案**: `skills/game-engine-development/`、`skills/legacy-toolchain-maintenance/`、`docs/skill-acceptance.md`、`README.md`、`TODO.md`
+
+- 遊戲引擎技能追查場景、資源與執行行為，按需載入 Unity、Godot 或 Cocos 說明。
+- 歷史工具鏈技能涵蓋環境重現、相容性與遷移基準，另附環境差異定位及 Flash、ActionScript 與 AIR 指引。
+- 補齊 Codex 連結，完整庫 10 個獨立會話案例符合選用與行為預期，另重測兩個正例。詳見[驗收紀錄](skill-acceptance.md#引擎與歷史環境的邊界)。尚未執行真實引擎或重建歷史工具鏈。
+
+---
+
 ## 2026.12.24 12:07 新增 GitHub Actions 工作流程指引與跨技能驗收
 
 **類型**: 技能與驗收 · **檔案**: `skills/github-actions/`、`docs/skill-acceptance.md`、`TODO.md`
