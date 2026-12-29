@@ -1,5 +1,7 @@
 # opencode-skills TODO
 
+> 佇列標記（2026-12-30 起）：未完成項以 `〔owner: …；blocked_by: …〕` 開頭；使用中的 agent 只取下一個 `blocked_by: 無` 的項目，交接前先 commit。owner 為 Codex／OpenCode／供應端（OpenBuildNet）／使用者。研究命題與假設見 [docs/research-agenda.md](docs/research-agenda.md)。
+
 ## 工具與環境管理
 
 - [x] 加入跨語言安裝方式判斷、Python CLI 隔離遷移及 ChangelogKit 入口驗收指引。
@@ -9,7 +11,8 @@
 ## 接手與驗收
 
 - [x] [資訊負荷、指令競爭與工作停滯](docs/context-load.md)：盤點兩端指引與 23 份技能，完成 60 筆合成推論及 11 條軌跡對照。
-- [ ] 在隔離宿主比較原版與按需引導，量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
+- [x] [研究命題](docs/research-agenda.md) 的 H1–H5 與 [H2 隔離對照離線規格](docs/cases/context-load-isolation/README.md)（`rules.json`、`score.py`＋10 項測試）；TODO 改為含 owner／blocked_by 的佇列。
+- [ ] 〔owner: Codex（宿主執行）／OpenCode（離線規格）；blocked_by: Codex 5 小時額度冷卻中〕依 [H2 隔離對照](docs/cases/context-load-isolation/README.md)在隔離宿主比較原版與按需引導（A/B/C/D1/D2/E），量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
 
 - [x] 補上跨專案成果歸屬、受影響端驗收及壓縮後按需回讀的判斷步驟。
 - [x] [跨專案與回讀](docs/skill-acceptance.md#2026-12-29-跨專案與回讀) 三個獨立唯讀情境通過。實際跨端寫入與壓縮後恢復仍待觀察。
@@ -35,27 +38,27 @@
 - [x] [語意反例與拒答](docs/session-audit-plan.md#語意反例與拒答)：八題兩組，四次應拒答皆誤選。
 - [x] [命中後的受限查證](docs/session-audit-plan.md#命中後的受限查證)：兩種合成來源、缺口訊號、單次請求、證據不足停止與可信標註測試。
 - [x] [自主查證第一輪](docs/session-audit-plan.md#自主查證第一輪)：九題漏查 3/3，誤查 0/6，未觸發模型主動回讀。
-- [ ] 輪換選項順序、對照宿主缺口訊號，驗證撤回後回溯較早依據。節點推論等待供應端授權與資源驗收。
-- [ ] 驗收指定會話限制修訂的查找流程，涵蓋可信宿主授權、跨程序預算、長文字遮罩與離線單檔。視窗操作維持預設關閉。
+- [ ] 〔owner: OpenCode；blocked_by: 節點推論部分待供應端授權與資源驗收（選項輪換與缺口訊號可先做）〕輪換選項順序、對照宿主缺口訊號，驗證撤回後回溯較早依據。
+- [ ] 〔owner: OpenCode；blocked_by: 無〕驗收指定會話限制修訂的查找流程，涵蓋可信宿主授權、跨程序預算、長文字遮罩與離線單檔。視窗操作維持預設關閉。
 
 - [x] 補上選型與升級前的版本比較規則，涵蓋 CI、容器與歷史版本邊界。
 - [x] [版本選擇案例](docs/skill-acceptance.md#版本選擇驗收案例) 已確認離線比較、指定分支及正式映像檢查。
-- [ ] 在可連網的實際升級任務驗證是否主動核對官方發布、維護期限及來源日期。
+- [ ] 〔owner: OpenCode；blocked_by: 可連網環境〕在可連網的實際升級任務驗證是否主動核對官方發布、維護期限及來源日期。
 
 - [x] 補登遺漏變更，建立 `project-continuity`、技能索引與本庫接手演練。
 - [x] 完成兩輪[中斷恢復演練](docs/skill-acceptance.md)。指定技能與不點名兩種情況都辨識出歷史與工作樹的差異，保留未驗收項目。
-- [ ] 下一步在獨立會話只給「接續上次的技能維護，先核對進度」，確認平台自動載入與唯讀接手結果。工作區直接讀檔與平台自動載入分開記錄。
-- [ ] 依 [技能行為驗收](docs/skill-acceptance.md) 在新會話分開記錄技能可見、實際載入與行為結果。靜態檢查和清單查詢不能代替這項驗收。
-- [ ] 在有部署授權的測試專案驗證 Pages 工作流程與實際產物。目前只測過模板結構與腳本語法。
+- [ ] 〔owner: OpenCode／Codex；blocked_by: 需新會話（Codex 冷卻中，可由 OpenCode 先跑）〕下一步在獨立會話只給「接續上次的技能維護，先核對進度」，確認平台自動載入與唯讀接手結果。工作區直接讀檔與平台自動載入分開記錄。
+- [ ] 〔owner: OpenCode；blocked_by: 需新會話〕依 [技能行為驗收](docs/skill-acceptance.md) 在新會話分開記錄技能可見、實際載入與行為結果。靜態檢查和清單查詢不能代替這項驗收。
+- [ ] 〔owner: 使用者／OpenCode；blocked_by: 使用者授權的部署測試專案〕在有部署授權的測試專案驗證 Pages 工作流程與實際產物。目前只測過模板結構與腳本語法。
 
 ## 後續規劃
 
 - [x] 以靜態文件站驗證 `technology-selection` 能查近期發布及語言支援。獨立拼字修正未選用此技能。案例未做實際效能測試。
-- [ ] 在新會話以未點名的選型與 CI 案例檢查自動選用，另以一般 Git 查詢確認不誤觸發 CI 技能。
+- [ ] 〔owner: OpenCode；blocked_by: 需新會話〕在新會話以未點名的選型與 CI 案例檢查自動選用，另以一般 Git 查詢確認不誤觸發 CI 技能。
 - [x] 確認遊戲引擎整合與歷史建置重現分開處理，舊引擎專案依風險搭配使用。
 - [x] 補上兩組 Codex 技能連結，重新盤點 22 組，無缺失、衝突或失效。
 - [x] 完成[引擎與歷史工具鏈獨立會話驗收](docs/skill-acceptance.md#引擎與歷史環境的邊界)。完整庫 10 例符合預期，另重測兩個正例。
-- [ ] 遇到實際引擎或舊工具鏈維護案例時，另記錄場景載入、目標平台或原環境重建結果。
+- [ ] 〔owner: OpenCode；blocked_by: 等實際案例〕遇到實際引擎或舊工具鏈維護案例時，另記錄場景載入、目標平台或原環境重建結果。
 
 ## Skills
 
@@ -73,8 +76,8 @@
 
 - [x] `repo-development-tutorial`：repo 開發教程的結構、驗證與 drift 稽核
 - [x] 用既有 repo 教學實際跑一次 `repo-development-tutorial` 稽核（SRS：移除 11 處本機絕對路徑）
-- [ ] 評估 `tutorial` 指令／連結／狀態表稽核腳本；先確認是否值得，不先寫死格式
-- [ ] 評估是否把 repo 教學的 path／baseline／status 接入既有記憶工具（可選；skill 本身不依賴它）
+- [ ] 〔owner: OpenCode；blocked_by: 無〕評估 `tutorial` 指令／連結／狀態表稽核腳本；先確認是否值得，不先寫死格式
+- [ ] 〔owner: 使用者／OpenCode；blocked_by: 使用者決定〕評估是否把 repo 教學的 path／baseline／status 接入既有記憶工具（可選；skill 本身不依賴它）
 
 ## Maintenance
 

@@ -1,5 +1,15 @@
 # ChangeHistory
 
+## 2026.12.30 03:36 新增研究命題（H1–H5）、H2 隔離對照離線規格與 TODO 佇列標記
+
+**類型**: 研究規劃 · **檔案**: `docs/research-agenda.md`、`docs/cases/context-load-isolation/`、`TODO.md`
+
+- 新增研究命題與 H1–H5（含現況證據與下一步）、討論問題、交接備註、A/B/C/D 實驗卡。
+- 新增 H2 離線規格：組別 A/B/C/D1/D2/E、任務集、指標、記錄格式、隔離與停止條件；`rules.json`、`score.py`、10 項測試通過。
+- `TODO.md` 未完成項改標 `〔owner；blocked_by〕`，新增佇列規則。
+
+---
+
 ## 2026.12.30 02:59 資訊負荷與停滯對照
 
 **類型**: 研究與合成驗收 · **檔案**: `docs/context-load.md`、`docs/cases/context-load/`、`docs/session-audit-plan.md`、`TODO.md`
