@@ -1,5 +1,64 @@
 # ChangeHistory
 
+## 2026.12.30 01:25 version-verification 補「寫查法而非寫死查到的值」
+
+**類型**: 技能與慣例 · **檔案**: `skills/version-verification/SKILL.md`、`docs/skill-acceptance.md`
+
+### 問題 - changelogkit 執行方式的記憶過時
+
+先前 fact 寫了 `py -3.11 -m changelogkit`；環境改用 uv tool 管理的 Python 3.15 後失效。版本、解譯器與安裝方式屬 operational state，卻被寫成通用規則。
+
+### 根因 - 缺少「寫入說明時寫查法、不寫死當次值」的規則
+
+### 修改
+
+- `version-verification` 新增「寫入說明、腳本或設定時」：附先核對入口的命令、通用說明用佔位符並附查證日期與來源；operational state 不寫進長期記憶或通用文件。
+- `skill-acceptance.md` 版本選擇驗收案例補一列（寫安裝說明給同事）。
+- 全域 AGENTS（opencode 與 codex）的 operational state 例子補「工具安裝方式、預設解譯器／版本、可執行檔路徑」（本機設定，不在本 repo）。
+
+---
+
+## 2026.12.30 01:17 補上壓縮後缺口自覺驗收與回讀量實測
+
+**類型**: 驗收與量測 · **檔案**: `docs/skill-acceptance.md`、`docs/cases/session-readback/README.md`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 3 個獨立臨時唯讀會話（無舊紀錄／有舊紀錄／摘要自足）：摘要只剩可見的「第三項限制」時，模型會察覺缺口，分別請使用者補原文、去舊紀錄找到更正後採用、資訊足夠時不讀歷史。模擬情境，非宿主實際壓縮。
+- 唯讀量測 OpenCode 與 Codex 大型會話：OpenCode 無上限關鍵字回讀達容量 5.6–7.9 倍（Codex 該檔 0.18–0.36 倍）；限幅（近 3 筆、各 300 字）約 225 tokens。
+- 同一個 OpenCode 會話在 auto compaction 完成 5 秒後再次自動壓縮失敗（Nothing to compact yet），單筆 3.65M 字 tool part 仍超限。只計長度、未輸出原文。
+
+---
+
+## 2026.12.30 00:56 補充會話授權與增量規格，完成直接讀取對照
+
+**類型**: 規劃與實驗 · **檔案**: `docs/session-audit-plan.md`、`docs/cases/tmc-cc-probe/`、`TODO.md`
+
+- 定義會話定位、增量讀取與選用視窗擷取的權限邊界，區分可見位置、捲動及復位。未實作視窗操作。
+- 抽出共用合成樣本，以標準庫唯讀原型比對 Windows 實驗版 tmc/cc，記錄證據保留、已知失敗及快照成本。
+
+---
+
+## 2026.12.30 00:32 驗證 tmc/cc 公開介面及 Windows 建置
+
+**類型**: 技術驗證 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 新增合成資料、公開 API 與 CLI 對照測試。區分原版編譯限制與兩處隔離替換後的讀取結果，保留混合資料表等已知失敗。未加入正式執行依賴。
+
+## 2026.12.30 00:22 收斂會話稽核工具的安裝需求與重用判準
+
+**類型**: 規劃 · **檔案**: `docs/session-audit-plan.md`、`TODO.md`
+
+- 比對現成工具的讀取、搜尋、回讀和用量統計能力。加入離線單一入口、可選整合及停止自行開發的條件。尚未執行候選工具或測量效能。
+
+---
+
+## 2026.12.30 00:09 補充會話稽核與恢復工具的需求和選型
+
+**類型**: 規劃 · **檔案**: `docs/session-audit-plan.md`、`TODO.md`
+
+- 記錄同名工具、單獨執行與分庫的取捨、可選記憶來源及離線驗收案例。尚未建庫、安裝套件或實作工具。
+
+---
+
 ## 2026.12.29 23:53 補強跨專案交接及壓縮後按需回讀
 
 **類型**: 技能與驗收 · **檔案**: `skills/project-continuity/SKILL.md`、`README.md`、`TODO.md`、`docs/skill-acceptance.md`、`docs/session-audit-plan.md`
