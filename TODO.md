@@ -10,7 +10,7 @@
 
 - [x] 補上跨專案成果歸屬、受影響端驗收及壓縮後按需回讀的判斷步驟。
 - [x] [跨專案與回讀](docs/skill-acceptance.md#2026-12-29-跨專案與回讀) 三個獨立唯讀情境通過。實際跨端寫入與壓縮後恢復仍待觀察。
-- [x] 整理[會話稽核與恢復工具規劃](docs/session-audit-plan.md)。下一步用去識別樣本驗證事件對應與回讀範圍，工具尚未實作。
+- [x] 整理[會話稽核與恢復工具規劃](docs/session-audit-plan.md)，已建立合成原型。
 - [x] 排除 SessionLens 命名衝突，記錄首版範圍、部署方案與選用整合契約。
 - [x] [現成方案初篩](docs/session-audit-plan.md#現成方案初篩) 已比對公開文件及讀取器。先試用既有工具，基本使用不增加 MCP 或常駐服務。
 - [x] [tmc/cc Windows 合成驗證](docs/cases/tmc-cc-probe/README.md) 完成。原版編譯失敗，隔離替換後能讀兩種來源並產生單檔，仍有證據缺漏。
@@ -18,7 +18,12 @@
 - [x] [同源讀取對照](docs/cases/tmc-cc-probe/README.md#同源直接讀取對照) 完成。直接讀取五組測試通過，重跑 tmc/cc 仍重現混合庫與改名限制。
 - [x] 壓縮後缺口自覺驗收（3 個獨立臨時唯讀會話：無舊紀錄／有舊紀錄／摘要自足）通過。詳見 [技能行為驗收](docs/skill-acceptance.md#2026-12-30-壓縮後缺口自覺)。模擬摘要，非宿主實際壓縮。
 - [x] [回讀量與再壓縮實測](docs/cases/session-readback/README.md) 完成：OpenCode 無上限關鍵字回讀達容量 5.6–7.9 倍；限幅約 225 tokens；實際 auto compaction 後 5 秒再壓縮失敗。
-- [ ] 量測活躍會話快照與單檔發行成本。另以合成案例驗證授權、撤權、遮罩及輸出預算。視窗操作僅規劃，維持預設關閉。
+- [x] [第二版唯讀實驗](docs/cases/tmc-cc-probe/README.md#第二版受限回讀)：兩種合成來源已驗證大型記錄、每頁輸出預算、指定格式遮罩、撤權與證據續查。
+- [x] [合成活躍會話驗收](docs/cases/tmc-cc-probe/README.md#活躍會話)：追加、原地改寫、會話切換、跨重查累計輸出與資源量測。
+- [x] [Windows 單檔比較](docs/cases/tmc-cc-probe/README.md#單檔比較)：三個入口的大小、啟動至命中耗時和程序工作集。
+- [x] [Go 受限回讀對照](docs/cases/tmc-cc-probe/README.md#go-受限回讀對照)：合成案例、活躍會話及大型資料的單檔成本。
+- [x] [首版交付決策](docs/session-audit-plan.md#首版交付決策)：先在本庫驗證獨立單檔，暫緩另建倉庫。
+- [ ] 驗收指定會話限制修訂的查找流程，涵蓋可信宿主授權、跨程序預算、長文字遮罩與離線單檔。視窗操作維持預設關閉。
 
 - [x] 補上選型與升級前的版本比較規則，涵蓋 CI、容器與歷史版本邊界。
 - [x] [版本選擇案例](docs/skill-acceptance.md#版本選擇驗收案例) 已確認離線比較、指定分支及正式映像檢查。

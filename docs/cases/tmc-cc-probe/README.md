@@ -78,3 +78,90 @@ python -B test.py
 - JSONL 在追蹤模式等待換行，單次預設 64 筆、每行 64 KiB。超長完整行只回位置及 oversize，無法藉此還原其內容。尾端尚未完成的超長行可能被多次掃描。游標檢查檔案身分與前 256 bytes，無法識別更早位置的所有原地修改。
 - SQLite 每次以唯讀交易重讀選定會話，比較兩份記憶體快照。回傳的差異是增量，讀取成本仍隨會話大小成長。無法保證捕捉輪詢間所有短暫變化。尚未處理所有 schema、內嵌資料和大型欄位。
 - 兩條路線都沒有完成正式的授權、遮罩、跨宿主語意對齊或大規模量測。直接讀取傳回原始物件，不能直接送給模型。優先保留直接讀取作證據基準，下一步用相同資料規模比較讀取成本和發行方案。
+
+## 第二版受限回讀
+
+`readback.py` 獨立驗證指定會話內的一次文字查詢，保留第一版追蹤實驗供比較。在本目錄執行 `python -B -S -m unittest -v test_direct test_readback`。只使用 Python 標準庫和測試建立的合成資料，不需要 MCP、MemoryKit 或外部服務。
+
+宿主以明確檔案、會話、格式、搜尋詞、授權回呼和 Budget 建立 Readback，保留物件。首次呼叫 `page()`，後續將回傳的 next 交給同一物件的 `page(next)`。每張票只能用一次。即使 hits 為空也要檢查 next 和 gaps，缺漏不能當作查無資料。位置由來源記錄、欄位序號和遮罩後的字元偏移組成。
+
+合成單筆文字約 370 萬字元，每頁限一筆命中、120 字元、單行 90 字元、完整 UTF-8 JSON 320 bytes。兩端依序找回位置 1800000、1800402、3700404。
+
+| 來源 | 第 1 頁 bytes | 第 2 頁 bytes | 第 3 頁 bytes |
+| --- | ---: | ---: | ---: |
+| Codex JSONL | 250 | 248 | 221 |
+| OpenCode SQLite | 254 | 252 | 225 |
+
+限制與後續驗收
+
+- 預設每頁 4096 bytes、最多三處命中、檢查最多 64 筆，單筆上限 8 MiB。單筆可能整筆解碼，續查可能重讀。累計輸出另由 OutputMeter 控制。
+- 僅選取指定文字欄位，搜尋及裁切前遮罩已知憑證格式。未標記個資和未知格式仍可能外露。只適用可信合成資料。
+- 宿主可呼叫 `revoke()` 或讓授權回呼拒絕。讀取中和交付前重查，已交付內容無法收回。這是協作式控制，沒有作業系統隔離。
+- 偵測到檔案或 SQLite WAL 狀態變動時須重新查詢，包含追加資料。檔案屬性不能識別所有原地修改。續查票不跨程序保存。
+
+## 活躍會話
+
+在本目錄執行 `python -B -S -m unittest test_direct test_readback test_active` 和 `python -B -S bench_active.py`。只需標準庫。寫入端只操作臨時合成資料。
+
+六輪逐次追加後逐筆核對重查結果，再等長覆寫 JSONL 文字與更新 SQLite WAL 資料列。另在讀取中插入寫入，驗證拒絕交付。宿主切換授權後，舊票不能在新會話使用。變動偵測依賴檔案屬性，持續寫入可能使查詢反覆失效，沒有保證即時追蹤或恰好交付一次。
+
+宿主為同一任務建立一個 `meter = OutputMeter(limit=65536)`，每次重查或切換時傳入 `Readback(..., meter=meter)`。省略時每個實例各有 64 KiB。只計成功交付的完整 JSON 位元組，含重查重複內容。整頁放不下時拒絕該頁並關閉讀取器，宿主收到 OutputLimit 應停止。僅適用循序呼叫，不限制 CPU、讀入量或模型 token。
+
+本機合成測量每輪先追加一筆，再重查三個命中，每頁一筆，包含一筆約 370 萬字元的文字。建檔和寫入不計時。耗時及 tracemalloc 各跑六輪，耗時包含建立讀取器及解析回應。峰值僅涵蓋 Python 追蹤的配置，不含完整程序和 SQLite 原生記憶體。
+
+| 來源 | 耗時最小／中位／最大 ms | 最大配置峰值 MiB | 六輪累計 bytes |
+| --- | --- | ---: | ---: |
+| JSONL | 563.31 / 600.39 / 666.81 | 17.78 | 6282 |
+| SQLite WAL | 582.28 / 690.01 / 815.99 | 14.13 | 6444 |
+
+## 單檔比較
+
+Windows x64，每個入口先讀小型合成 JSONL，再讀 v2 SQLite，各啟動六個新程序。清空 PATH，使用臨時使用者目錄。從建程序前計時至找到 FIX_LATER 並回傳 PID，不含退出清理。未清系統快取，只有 JSONL 第一輪是複製後首啟。工作集取回報時 GetProcessMemoryInfo 的 PeakWorkingSetSize，再取六輪最大值。
+
+| 入口 | bytes | JSONL 首次／中位 ms | SQLite 首次／中位 ms | 讀取程序峰值 MiB（JSONL／SQLite） |
+| --- | ---: | ---: | ---: | ---: |
+| 精簡 Go | 7098368 | 410.82 / 30.60 | 41.08 / 35.69 | 12.89 / 14.02 |
+| tmc/cc 加兩項替換 | 8233472 | 363.09 / 36.85 | 41.03 / 41.45 | 15.25 / 16.29 |
+| Python 3.15.3 + PyInstaller 6.22.3 | 11378798 | 651.36 / 516.51 | 587.57 / 572.32 | 25.33 / 29.43 |
+
+Python 啟動器另為 11.41 / 11.39 MiB，峰值時點不同，不能直接加總。單檔需解包。Go 兩版都使用純 Go SQLite，建置資訊分別列出 10、11 個依賴模組。打包工具只用於建置端，尚未在乾淨機器驗證，也未簽署。
+
+精簡 Go 只解析合成 JSONL 或 v2 message 並搜尋固定字串。tmc/cc 讀完整事件並序列化後搜尋，仍需維護 Windows 替換。Python 使用完整 Readback 一頁。這些差異使數據只適合評估發行與啟動成本。保留 Python 作行為基準，先以相同授權、遮罩、預算及續查測試驗收 Go 再決定產品方案。入口只供合成資料使用。
+
+重現時沿用上方隔離建置步驟至產生 overlay.json。另將 distribution 目錄及 readback.py 複製到實驗目錄。以下在實驗目錄內使用隔離的打包依賴。
+
+```powershell
+go build -trimpath -buildvcs=false -ldflags '-s -w' -o lean.exe ./distribution
+go build -overlay overlay.json -tags ccprobe -trimpath -buildvcs=false -ldflags '-s -w' -o cc.exe ./distribution
+python -m pip install --target pack pyinstaller==6.22.3
+$env:PYTHONPATH="$PWD/pack"
+$env:PYINSTALLER_CONFIG_DIR="$PWD/pycache"
+python -B -m PyInstaller --onefile --noupx --paths . --distpath . distribution/pyprobe.py
+```
+
+回到本文件所在目錄，執行 `python -B -S bench_distribution.py $lab.FullName`。只傳入自己建置的實驗目錄，工具會執行其中三個程式。
+
+## Go 受限回讀對照
+
+`bounded/` 沿用同一 Go 模組的 SQLite 驅動，不匯入 tmc/cc，不需要 overlay。Go 核心按授權讀取指定會話，先遮罩再搜尋，按 Unicode 字元定位和局部裁切，按 UTF-8 JSON 大小扣款。測試驅動只接受工作目錄內的檔名，由可信父程序指定會話與撤權時點。其標準輸入可以建立新授權，不能直接暴露給模型或不可信呼叫者。程序退出後預算和票證都不保留。
+
+Windows x64 在本目錄重跑，使用現有 Go 模組及 Python 標準庫。以下將執行檔放入上方建立的隔離目錄。
+
+```powershell
+$env:CGO_ENABLED='0'
+go test -count=1 ./bounded
+go vet ./bounded
+go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$lab/bounded.exe" ./bounded
+python -B -S compare_bounded.py "$lab/bounded.exe"
+```
+
+審查時發現 Go 結構解碼會把 ID 視為 id，可能誤認會話。改為精確比對小寫欄位，TestExactSessionField 已由失敗轉為通過。修正後單檔 7,265,280 bytes。跨語言比較忽略隨機票值，核對有無下一頁、命中欄位、字元位置、裁切、文字與缺漏。另驗證票證誤用、撤權、預算邊界、六輪追加、等長改寫及切換。Go 單元測試涵蓋交付前撤權、讀取時改寫與憑證空白字元。這些結果只涵蓋合成樣本，兩種正規表示式的 Unicode 詞界、JSON 轉義與異常資料仍可能有差異。
+
+| 來源 | 小型 | 活躍重查 | 大型純文字 | 大型含密碼欄位 |
+| --- | ---: | ---: | ---: | ---: |
+| JSONL | 52.88 / 13.57 | 58.91 / 15.25 | 186.52 / 29.62 | 1012.44 / 43.32 |
+| SQLite | 55.08 / 14.80 | 75.07 / 18.49 | 183.25 / 41.98 | 948.46 / 49.71 |
+
+每格是耗時中位數 ms／最大程序工作集峰值 MiB。活躍欄使用同一程序，六次追加和一次改寫後重查，含父程序建立對照讀取器及管線往返。其餘每格六個新程序，從啟動至全部頁面比對完畢，事先產生 Python 預期值。小型首輪各 45.47、56.43 ms，未清系統快取。大型用 370 萬字元三頁，另在尾端加入合成密碼，觸發完整遮罩。不可直接與 tracemalloc 或只回 PID 的入口比較。
+
+Go 保留為單檔候選。大型純文字可跳過不可能命中的遮罩規則，含分隔符時仍可能逐頁重掃。下一步先在真實文字結構的合成樣本驗證遮罩和重讀成本，再決定是否獨立發行。沒有接觸私人會話、啟用視窗或新增必要服務。

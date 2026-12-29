@@ -1,5 +1,49 @@
 # ChangeHistory
 
+## 2026.12.30 02:06 回讀審查與獨立工具交付範圍
+
+**類型**: 修正與規劃 · **檔案**: `docs/cases/tmc-cc-probe/bounded/`、實驗報告、`docs/session-audit-plan.md`、`TODO.md`
+
+- 修正 Go 將 JSONL 的 ID 當成 id 而誤認會話的問題，新增回歸測試並重跑跨語言對照。
+- 首版聚焦使用者指定會話的限制修訂，列出可信宿主、來源讀取器及回讀交付的責任與發行條件。
+
+---
+
+## 2026.12.30 02:00 Go 受限回讀與跨語言對照
+
+**類型**: 技術驗證 · **檔案**: `docs/cases/tmc-cc-probe/bounded/`、`docs/cases/tmc-cc-probe/compare_bounded.py`、實驗報告與 TODO
+
+- 移植文字篩選、遮罩、票證、撤權、來源檢查及共享輸出預算，限定可信合成測試。使用 UTF-8 局部擷取降低大筆文字的工作集峰值。
+- 以 Python 作對照，分開量測小型、活躍、大型純文字與含密碼欄位的合成資料。尚未建立獨立產品或公開命令介面。
+
+---
+
+## 2026.12.30 01:51 Windows 單檔發行成本對照
+
+**類型**: 技術驗證 · **檔案**: `docs/cases/tmc-cc-probe/distribution/`、`bench_distribution.py`、`README.md`、`TODO.md`
+
+- 用兩種合成來源比較 Python 單檔、精簡 Go 和套用隔離修正的 tmc/cc，36 次命中，分列首次啟動、中位數與工作集峰值。Go 僅驗證搜尋入口，未達完整回讀功能對等。
+
+---
+
+## 2026.12.30 01:45 活躍會話與累計回讀預算
+
+**類型**: 技術驗證 · **檔案**: `docs/cases/tmc-cc-probe/`、`TODO.md`
+
+- 合成 JSONL 與 SQLite WAL 測試追加、等長改寫和切換授權。宿主可跨重查及切換共用輸出額度。
+- 分開量測六輪查詢耗時與 Python 配置峰值，記錄重讀大筆文字的成本和限制。
+
+---
+
+## 2026.12.30 01:40 第二版會話證據受限回讀
+
+**類型**: 技術驗證 · **檔案**: `docs/cases/tmc-cc-probe/`、`TODO.md`
+
+- 新增 Python 標準庫唯讀原型，用合成 JSONL 與 SQLite 驗證先遮罩再搜尋、整頁位元組上限、單次續查與撤權。
+- 370 萬字元案例兩端均找回三處命中。尚未驗證活躍會話與單檔發行，未接入真實會話。
+
+---
+
 ## 2026.12.30 01:25 version-verification 補「寫查法而非寫死查到的值」
 
 **類型**: 技能與慣例 · **檔案**: `skills/version-verification/SKILL.md`、`docs/skill-acceptance.md`
