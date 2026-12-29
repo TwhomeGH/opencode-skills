@@ -1,5 +1,22 @@
 # ChangeHistory
 
+## 2026.12.30 02:18 選用節點推論的跨專案交接
+
+**類型**: 需求與驗收 · **檔案**: `docs/inference-handoff.md`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 分開本機證據、選用轉接器與供應端職責，提供離線樣本、資源准入、拒絕與中斷驗收。未變更供應端契約或部署服務。
+
+---
+
+## 2026.12.30 02:14 受控恢復演練與節點分工
+
+**類型**: 合成驗收與規劃 · **檔案**: `docs/cases/tmc-cc-probe/rehearsal.py`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 核對兩種來源的完整歷史、遺漏摘要與預先回讀三組輸入，額度不足時不採用局部答案。未呼叫模型或提交節點工作。
+- 記錄顯存餘量、前景影響與可選節點准入條件，分開需求端評分和供應端資源管理。
+
+---
+
 ## 2026.12.30 02:06 回讀審查與獨立工具交付範圍
 
 **類型**: 修正與規劃 · **檔案**: `docs/cases/tmc-cc-probe/bounded/`、實驗報告、`docs/session-audit-plan.md`、`TODO.md`
