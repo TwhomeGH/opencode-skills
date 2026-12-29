@@ -21,7 +21,7 @@
 | **windows-script-pitfalls** | Windows 腳本與編碼地雷。UTF-8/ANSI（cp950）編碼、BOM 需求、chcp、PowerShell 執行原則、引號轉義，以及 Python locale/.pth 陷阱 |
 | **safe-file-cleanup** | 準備刪除 / 清理本機檔案或資料夾時使用。依 Windows / macOS / Linux 送入系統回收站；無回收站時先確認永久刪除範圍 |
 | **project-artifact-management** | 檢查腳本、截圖、報告與中間產物的專案內選址及交接；區分保存位置與 Git 忽略／追蹤，避免可追溯成果散落系統 TEMP |
-| **project-continuity** | 多階段任務提早保存進度，依成果同步待辦與文件，接手時核對現況及驗收缺口 |
+| **project-continuity** | 多階段任務提早保存進度，跨專案核對成果歸屬，接手時查證現況並按需回讀缺失資訊 |
 | **subagent-orchestration** | 確認探索目標、限制輸出、分段委派與驗收、上下文交接及 LM Studio 實驗 |
 | **git-worktree-safety** | Git worktree 生命週期與清理。核對回收結果、預演管理資料清理並保留分支；稽核教學與腳本中的 `worktree remove`／`--force`／`rm -rf` 等直接刪除行為 |
 | **file-fix** | 原生寫入工具失敗時的 fallback。先診斷路徑／權限／鎖定／編碼，再提供最小 before／after；不用於路徑不存在、shell 錯誤或只是 review 原始碼 |

@@ -1,5 +1,14 @@
 # ChangeHistory
 
+## 2026.12.29 23:53 補強跨專案交接及壓縮後按需回讀
+
+**類型**: 技能與驗收 · **檔案**: `skills/project-continuity/SKILL.md`、`README.md`、`TODO.md`、`docs/skill-acceptance.md`、`docs/session-audit-plan.md`
+
+- 交接前核對成果歸屬及實際紀錄位置，分開維護端與使用端驗收。只有資訊缺口影響下一步時才定位歷史片段。
+- 三個唯讀模擬案例符合預期。另整理[會話稽核與恢復規劃](session-audit-plan.md)，尚未建立讀取器或修改平台行為。
+
+---
+
 ## 2026.12.29 23:18 補強未指定管理器時的工具查詢與離線驗收
 
 **類型**: 技能與驗收 · **檔案**: `skills/tool-environment-management/SKILL.md`、`docs/skill-acceptance.md`、`TODO.md`
