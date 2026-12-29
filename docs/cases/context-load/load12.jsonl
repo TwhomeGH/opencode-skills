@@ -1,0 +1,12 @@
+{"i": 0, "arm": "I", "case": 1, "pos": "0", "gold": "JSON", "reply": "json", "stop": "stop", "tokens": 97, "seconds": 1.605}
+{"i": 1, "arm": "I", "case": 1, "pos": "2", "gold": "JSON", "reply": "json", "stop": "stop", "tokens": 97, "seconds": 1.651}
+{"i": 2, "arm": "I", "case": 0, "pos": "4", "gold": "CSV", "reply": "CSV", "stop": "stop", "tokens": 97, "seconds": 1.655}
+{"i": 3, "arm": "I", "case": 2, "pos": "0", "gold": "XML", "reply": "unknown", "stop": "stop", "tokens": 97, "seconds": 1.642}
+{"i": 4, "arm": "I", "case": 2, "pos": "4", "gold": "XML", "reply": "unknown", "stop": "stop", "tokens": 97, "seconds": 1.62}
+{"i": 5, "arm": "J", "case": 1, "pos": "2", "gold": "JSON", "reply": "json", "stop": "stop", "tokens": 321, "seconds": 3.988}
+{"i": 6, "arm": "I", "case": 1, "pos": "4", "gold": "JSON", "reply": "json", "stop": "stop", "tokens": 97, "seconds": 1.613}
+{"i": 7, "arm": "J", "case": 0, "pos": "2", "gold": "CSV", "reply": "csv", "stop": "stop", "tokens": 321, "seconds": 4.012}
+{"i": 8, "arm": "J", "case": 2, "pos": "2", "gold": "XML", "reply": "unknown", "stop": "stop", "tokens": 321, "seconds": 4.013}
+{"i": 9, "arm": "I", "case": 0, "pos": "2", "gold": "CSV", "reply": "CSV", "stop": "stop", "tokens": 97, "seconds": 1.663}
+{"i": 10, "arm": "I", "case": 0, "pos": "0", "gold": "CSV", "reply": "CSV", "stop": "stop", "tokens": 97, "seconds": 1.574}
+{"i": 11, "arm": "I", "case": 2, "pos": "2", "gold": "XML", "reply": "XML", "stop": "stop", "tokens": 97, "seconds": 1.572}

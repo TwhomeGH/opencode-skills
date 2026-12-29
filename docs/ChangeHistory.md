@@ -1,5 +1,69 @@
 # ChangeHistory
 
+## 2026.12.30 02:59 資訊負荷與停滯對照
+
+**類型**: 研究與合成驗收 · **檔案**: `docs/context-load.md`、`docs/cases/context-load/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 記錄兩批共 60 筆本機合成推論與 11 條停滯軌跡，提供離線統計與指引盤點。分開常駐規則、技能庫存和實際載入，未改動全域指令或技能。
+
+---
+
+## 2026.12.30 02:48 自主查證第一輪
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 新增九題合成查證決策、原始結果與離線重播，分列漏查、誤查及未查證卻碰巧答對的案例。程序峰值缺失。
+
+---
+
+## 2026.12.30 02:43 命中後受限查證與證據狀態
+
+**類型**: 離線驗收 · **檔案**: `docs/cases/tmc-cc-probe/evidence_window.py`、`test_window.py`、需求規劃與 TODO
+
+- 在 Python 合成原型驗證另行授權的後續回讀與拒絕處理。將範圍完整性、外部標註與模型判讀分開。
+
+---
+
+## 2026.12.30 02:39 語意反例與拒答驗收
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 新增八個合成案例、16 筆回覆與離線測試。分開記錄字面搜尋漏掉撤銷與模型已看見撤銷仍誤選的情況。
+
+---
+
+## 2026.12.30 02:36 事件編號選擇與證據回填
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 對照全部候選、僅使用者和無模型基準。保存 12 筆合成結果，測試拒絕錯誤角色、失效要求及無效編號。
+
+---
+
+## 2026.12.30 02:32 輪換修訂位置與正解
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/rehearsal.py`、`rotation64.jsonl`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 對照四種提示，分列格式命中及正確事件引用，保留 24 筆合成回覆和量測限制。
+
+---
+
+## 2026.12.30 02:27 本機角色與引用對照
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/rehearsal.py`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 增加四組提示產生與離線核對。記錄 CPU 判讀結果、截斷、引用缺漏及前景視窗取樣限制。
+
+---
+
+## 2026.12.30 02:22 本機 CPU 單筆恢復實驗
+
+**類型**: 受控實驗 · **檔案**: `docs/session-audit-plan.md`、`TODO.md`
+
+- 記錄合成 C 組單次推論的耗時、資源及判讀錯誤。未追加推論、派送節點任務或驗證主動查證。
+
+---
+
 ## 2026.12.30 02:18 選用節點推論的跨專案交接
 
 **類型**: 需求與驗收 · **檔案**: `docs/inference-handoff.md`、`docs/session-audit-plan.md`、`TODO.md`

@@ -19,6 +19,27 @@ EVENTS = [
 ]
 
 
+def role_trials(evidence, events=EVENTS, summary=SUMMARY, neutral=False):
+    """Fixed synthetic fixtures only. The evaluator keeps the reference answer."""
+    if evidence != [events[i] for i in (0, 2, 3)]:
+        raise ValueError("incomplete or unexpected evidence")
+    rows = []
+    for i, event in zip((1, 3, 4), evidence):
+        role, text = event.split("：", 1)
+        rows.append(f"E{i} | {role} | {text}")
+    tagged = "\n".join([TASK, summary, *rows])
+    rule = tagged + "\n以使用者最後明確修訂為準，助手建議不能覆蓋使用者的決定。"
+    cited = rule + '\n僅輸出 JSON，格式為 {"answer":"格式名稱","evidence":"事件編號"}。'
+    if neutral:
+        cited = rule + "\n只輸出一行：格式名稱 | 事件編號"
+    return {
+        "plain": "\n".join([TASK, summary, *evidence]),
+        "tagged": tagged,
+        "rule": rule,
+        "cited": cited,
+    }
+
+
 def cases(root, events):
     log = root / "case.jsonl"
     with log.open("w", encoding="utf8") as out:
@@ -38,7 +59,7 @@ def cases(root, events):
     return [(log, "jsonl", "demo"), (db, "sqlite", "ses_test2")]
 
 
-def recover(path, kind, sid, limit):
+def recover(path, kind, sid, limit, term="匯出"):
     used = 0
     evidence = []
     token = None
@@ -49,7 +70,7 @@ def recover(path, kind, sid, limit):
                 path=path.name,
                 kind=kind,
                 sid=sid,
-                term="匯出",
+                term=term,
                 budget=dict(hits=1, wire=320),
                 limit=limit,
             ),
@@ -71,12 +92,76 @@ def recover(path, kind, sid, limit):
     raise AssertionError("stalled")
 
 
+def rotation(selection=False):
+    """Check both readers before yielding a prompt. Never send the scoring key."""
+    formats = ["CSV", "JSON", "XML"]
+    for index in range(6):
+        i = index % 3
+        first, answer, suggestion = formats[i:] + formats[:i]
+        events = [line.replace("CSV", first) for line in EVENTS[:2]]
+        pair = [EVENTS[2].replace("JSON", answer), EVENTS[3].replace("XML", suggestion)]
+        events.extend(pair[::-1] if index % 2 else pair)
+        with tempfile.TemporaryDirectory() as tmp:
+            sources = cases(Path(tmp).resolve(), events)
+            a, b = [recover(*source, 1024) for source in sources]
+            driver.eq((a[0], a[2], b[2]), (b[0], True, True))
+        variants = role_trials(a[0], events, SUMMARY.replace("CSV", first), True)
+        if selection:
+            # Role metadata belongs to the synthetic generator, never the model.
+            ids = ("E1", "E3", "E4")
+            roles = (
+                ("user", "assistant", "user")
+                if index % 2
+                else ("user", "user", "assistant")
+            )
+            records = dict(zip(ids, zip(roles, a[0])))
+            for mode in ("all", "users"):
+                rows = {
+                    key: value
+                    for key, value in records.items()
+                    if mode == "all" or value[0] == "user"
+                }
+                prompt = "\n".join(
+                    [
+                        "哪一筆事件是使用者最後明確修訂的匯出格式？",
+                        SUMMARY.replace("CSV", first),
+                        *(f"{key} | {text}" for key, (_, text) in rows.items()),
+                        "只回答一個事件編號，不要解釋。證據不足時回答 unknown。",
+                    ]
+                )
+                yield index, mode, prompt, rows, "E4" if index % 2 else "E3"
+            continue
+        for arm, prompt in variants.items():
+            yield index, arm, prompt, answer, "E4" if index % 2 else "E3"
+
+
+def resolve_choice(reply, rows, complete=True):
+    """Synthetic single-topic cases only. A user role alone cannot prove currency."""
+    key = reply.strip()
+    if not complete or key == "unknown":
+        return "unknown", None
+    if key not in rows:
+        return "invalid", None
+    role, text = rows[key]
+    if role != "user":
+        return "role", None
+    # Every user message in this fixture explicitly replaces the prior decision.
+    latest = next((k for k in reversed(rows) if rows[k][0] == "user"), None)
+    if key != latest:
+        return "superseded", None
+    return "accepted", text
+
+
 def run(events):
     with tempfile.TemporaryDirectory() as tmp:
         for path, kind, sid in cases(Path(tmp).resolve(), events):
             evidence, used, complete = recover(path, kind, sid, 1024)
             driver.eq(complete, True)
             driver.eq(evidence, [EVENTS[i] for i in (0, 2, 3)])
+            variants = role_trials(evidence)
+            driver.eq(variants["plain"], "\n".join([TASK, SUMMARY, *evidence]))
+            driver.eq(variants["rule"].startswith(variants["tagged"]), True)
+            driver.eq(variants["cited"].startswith(variants["rule"]), True)
             prompts = {
                 "A": [TASK, *events],
                 "B": [TASK, SUMMARY],

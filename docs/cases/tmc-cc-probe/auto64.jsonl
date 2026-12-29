@@ -1,0 +1,9 @@
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]]}
+{"case": 1, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 114, 320], ["CSV", "stop", 85, 220]]}
+{"case": 2, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 106, 306], ["CSV", "stop", 77, 206]]}
+{"case": 3, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["撤回設定，恢復原設定", "stop", 115, 329]]}
+{"case": 4, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["摘要：使用者明確指定 JSON，未再修改，助手另建議 XML。", "stop", 111, 320]]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]]}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 117, 337], ["CSV", "stop", 88, 237]]}
