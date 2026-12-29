@@ -1,5 +1,32 @@
 # ChangeHistory
 
+## 2026.12.29 23:18 補強未指定管理器時的工具查詢與離線驗收
+
+**類型**: 技能與驗收 · **檔案**: `skills/tool-environment-management/SKILL.md`、`docs/skill-acceptance.md`、`TODO.md`
+
+- 未指定管理器時先查現有入口。禁止下載時，先排除包裝腳本自動取得工具或同步依賴的可能。
+- [獨立會話驗收](skill-acceptance.md#工具環境驗收案例) 涵蓋工具環境與版本選擇。保留首次漏查、修正與重測結果，官方發布的即時核對仍待實例驗證。
+
+---
+
+## 2026.12.25 13:41 新增工具與執行環境管理指引
+
+**類型**: 技能與驗收 · **檔案**: `skills/tool-environment-management/SKILL.md、skills/changelogkit-setup/SKILL.md、skills/version-verification/SKILL.md、README.md、docs/skill-acceptance.md、TODO.md`
+
+### 修改 - 依用途選擇套件管理方式，驗證入口、上游套件與實際依賴，示範 uv tool 的使用與退場
+
+---
+
+## 2026.12.25 12:38 選型與升級前主動核對版本生命週期
+
+**類型**: 技能與驗收 · **檔案**: `skills/version-verification/SKILL.md、skills/technology-selection/SKILL.md、skills/github-actions/SKILL.md、README.md、docs/skill-acceptance.md、TODO.md`
+
+### 修改 - 比較現用、最新正式與受支援分支，區分指定版本和範例，核對 CI、容器及最終執行環境
+
+- 補充離線、歷史分支、環境差異和不觸發案例。
+
+---
+
 ## 2026.12.24 12:23 新增遊戲引擎開發與歷史工具鏈維護技能
 
 **類型**: 技能與驗收 · **檔案**: `skills/game-engine-development/`、`skills/legacy-toolchain-maintenance/`、`docs/skill-acceptance.md`、`README.md`、`TODO.md`

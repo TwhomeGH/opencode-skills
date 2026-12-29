@@ -12,9 +12,10 @@
 | **explain-command-progress** | 依使用者要求說明操作目的、可驗證進度與重試方向 |
 | **clean-code** | 依修改內容核對公開契約、註釋、可讀性、模組化及單元測試意圖 |
 | **code-validation** | 依影響範圍選擇靜態分析、型別檢查、建置及行為測試，比對變更前後診斷 |
-| **version-verification** | 核對實際版本、官方支援與棄用政策，涵蓋當前、指定及歷史工具鏈 |
-| **technology-selection** | 比較既有做法與替代技術，按需求、總成本、退出風險及可驗證條件決定是否採用 |
-| **github-actions** | 設計與診斷 GitHub Actions，核對觸發、權限、執行環境、產物交接及驗收證據 |
+| **tool-environment-management** | 安裝或遷移前先找出實際命令與管理器，區分共用 CLI、臨時命令和專案依賴，示範 uv tool 等管理方式 |
+| **version-verification** | 新選型與升級前主動比較現用、最新正式與長期支援版本，核對生命週期、相容性與指定版本限制 |
+| **technology-selection** | 比較既有做法與替代技術，按需求、維護週期、總成本與退出風險決定是否採用 |
+| **github-actions** | 設計與診斷 GitHub Actions，核對觸發、權限、Action 與專案工具鏈版本、產物交接及驗收證據 |
 | **game-engine-development** | 追查遊戲場景、資源引用、生命週期、物理步進與匯出平台差異 |
 | **legacy-toolchain-maintenance** | 重建歷史建置環境、維護舊版相容性，保留遷移前的行為基準 |
 | **windows-script-pitfalls** | Windows 腳本與編碼地雷。UTF-8/ANSI（cp950）編碼、BOM 需求、chcp、PowerShell 執行原則、引號轉義，以及 Python locale/.pth 陷阱 |

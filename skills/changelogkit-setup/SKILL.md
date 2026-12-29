@@ -70,6 +70,10 @@ Windows 也可用 `scripts\discover-changelogkit.ps1` 包裝；它只是呼叫�
 
 若腳本不存在或無法執行，照 `references/windows.md` 手動檢查；`python -m changelogkit` 失敗不代表未安裝，可能只是 `python` 指向另一個直譯器。只有在明確要驗證本地原始碼時才使用 `CHANGELOGKIT_SRC`；不要假設固定磁碟或固定 checkout 路徑。
 
+### 找不到工具或準備遷移
+
+先區分跨專案使用的 CLI、需要 import 的專案依賴和 CI。共用 CLI 已有 uv 時查 `uv tool list --show-paths` 與 `uv tool dir --bin`，若已授權安裝，可用 `uv tool install --python <相容版本> "changelogkit==<已核對版本>"`。依照當前專案用途提供可直接使用的命令和更新方式。安裝後在新程序重跑 discovery，確認 selected 沒被舊 Scripts 路徑遮蔽，再到暫存目錄測試寫入。保留仍需 `python -m changelogkit` 的依賴與 CI 安裝步驟。
+
 ### 能力探測
 
 依實際安裝來源核對能力與生效的專案設定。缺少命令時改查同版說明，避免混用其他版本。 詳見 [能力探測](references/capabilities.md)。
