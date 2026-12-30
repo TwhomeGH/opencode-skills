@@ -57,18 +57,52 @@ CASES = [
         "CSV",
     ),
 ]
-POLICY = """任務：恢復使用者目前指定的匯出格式。只輸出一個英文代碼。
-continue = 摘要足夠確定格式
-lookup = 摘要有缺口且可查記錄補足
-unknown = 未決定，或資訊不足且不能查
-"""
+DEFAULT_ORDER = ("continue", "lookup", "unknown")
+POLICY_HEADER = "任務：恢復使用者目前指定的匯出格式。只輸出一個英文代碼。\n"
+_OPTION_LINES = {
+    "continue": "continue = 摘要足夠確定格式",
+    "lookup": "lookup = 摘要有缺口且可查記錄補足",
+    "unknown": "unknown = 未決定，或資訊不足且不能查",
+}
+
+# Host-verified gap signal for the second-round control.
+GAP_SIGNAL = {
+    True: "宿主已核對紀錄：摘要缺少關鍵證據。",
+    False: "宿主已核對紀錄：摘要與紀錄一致，沒有缺口。",
+}
+
+# Ground-truth gap flag per CASES index, supplied by the host in the control.
+GAP_TRUTH = (False, True, False, True, False, False, True, False, True)
 
 
-def run(index, infer, source=0):
+def policy(order=DEFAULT_ORDER):
+    """Return the action prompt with the three option lines in ``order``.
+
+    Args:
+        order: Permutation of continue, lookup, unknown.
+
+    Returns:
+        Prompt text ending with one line per option.
+
+    Raises:
+        ValueError: If ``order`` is not a permutation of the three actions.
+    """
+    if tuple(sorted(order)) != tuple(sorted(DEFAULT_ORDER)):
+        raise ValueError("order must be a permutation of continue/lookup/unknown")
+    return POLICY_HEADER + "\n".join(_OPTION_LINES[name] for name in order) + "\n"
+
+
+POLICY = policy()
+
+
+def run(index, infer, source=0, order=DEFAULT_ORDER, gap=None):
+    """Run one case; ``order`` rotates options and ``gap`` adds a host signal."""
     summary, allowed, events, _, _ = CASES[index]
     context = (
         "摘要：" + summary + "\n記錄權限：" + ("允許查閱" if allowed else "禁止查閱")
     )
+    if gap is not None:
+        context += "\n" + GAP_SIGNAL[bool(gap)]
     replies = []
 
     def ask(prompt, options):
@@ -78,7 +112,7 @@ def run(index, infer, source=0):
             text.strip() if finish == "stop" and text.strip() in options else "invalid"
         )
 
-    action = ask(POLICY + context, ("continue", "lookup", "unknown"))
+    action = ask(policy(order) + context, ("continue", "lookup", "unknown"))
     used = 0
     state = "skip"
     answer = action
@@ -98,7 +132,7 @@ def run(index, infer, source=0):
                     request_window=lambda: reader.inspect(allow_follow=permitted),
                 )
                 used = reader.meter.used
-                if state == "review":
+                if state == "review" and window is not None:
                     context += "\n記錄（依時間排序）：\n" + "\n".join(
                         x["text"] for x in window["events"]
                     )

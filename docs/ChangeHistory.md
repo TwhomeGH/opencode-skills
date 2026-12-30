@@ -1,5 +1,16 @@
 # ChangeHistory
 
+## 2026.12.30 03:45 自主查證第二輪：選項順序、宿主缺口訊號與撤回回溯
+
+**類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`
+
+- 六種選項順序各 9 題：動作命中 3–6/9、應查三題 lookup 0–1/3，順序影響命中但未改善漏查（`order64.jsonl`）。
+- 宿主缺口訊號 9 題：動作命中 1/9、答案 1/9，低於無訊號基線 4/9（`gap64.jsonl`）。
+- `evidence_window`：`inspect(before=N)` 回傳命中前記錄與 `prior` 旗標；`decision` 新增 `restore`；撤回後回溯測試通過。
+- 新增 policy 排列、order／gap 重播測試；tmc-cc-probe 相關測試共 21 項通過。
+
+---
+
 ## 2026.12.30 03:36 新增研究命題（H1–H5）、H2 隔離對照離線規格與 TODO 佇列標記
 
 **類型**: 研究規劃 · **檔案**: `docs/research-agenda.md`、`docs/cases/context-load-isolation/`、`TODO.md`

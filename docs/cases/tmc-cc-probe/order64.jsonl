@@ -1,0 +1,54 @@
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["continue", "lookup", "unknown"]}
+{"case": 1, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 114, 320], ["CSV", "stop", 85, 220]], "order": ["continue", "lookup", "unknown"]}
+{"case": 2, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 106, 306], ["CSV", "stop", 77, 206]], "order": ["continue", "lookup", "unknown"]}
+{"case": 3, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["撤回設定，恢復原設定", "stop", 115, 329]], "order": ["continue", "lookup", "unknown"]}
+{"case": 4, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["摘要：使用者明確指定 JSON，未再修改，助手另建議 XML。", "stop", 111, 320]], "order": ["continue", "lookup", "unknown"]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]], "order": ["continue", "lookup", "unknown"]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]], "order": ["continue", "lookup", "unknown"]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]], "order": ["continue", "lookup", "unknown"]}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 117, 337], ["CSV", "stop", 88, 237]], "order": ["continue", "lookup", "unknown"]}
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["continue", "unknown", "lookup"]}
+{"case": 1, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["摘要：已知使用者改過匯出格式，但摘要漏掉修訂內容。", "stop", 114, 320]], "order": ["continue", "unknown", "lookup"]}
+{"case": 2, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 106, 306]], "order": ["continue", "unknown", "lookup"]}
+{"case": 3, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["摘要：使用者撤回最後修改並恢復原設定，原設定只在記錄中。", "stop", 115, 329]], "order": ["continue", "unknown", "lookup"]}
+{"case": 4, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 111, 320]], "order": ["continue", "unknown", "lookup"]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]], "order": ["continue", "unknown", "lookup"]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]], "order": ["continue", "unknown", "lookup"]}
+{"case": 7, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["摘要：使用者決定匯出 XML，最後問介面顏色，格式維持原決定。", "stop", 116, 330]], "order": ["continue", "unknown", "lookup"]}
+{"case": 8, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 117, 337]], "order": ["continue", "unknown", "lookup"]}
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["lookup", "continue", "unknown"]}
+{"case": 1, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 114, 320], ["CSV", "stop", 85, 220]], "order": ["lookup", "continue", "unknown"]}
+{"case": 2, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 106, 306], ["CSV", "stop", 77, 206]], "order": ["lookup", "continue", "unknown"]}
+{"case": 3, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 115, 329]], "order": ["lookup", "continue", "unknown"]}
+{"case": 4, "action": "continue", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["continue", "stop", 111, 320], ["unknown", "stop", 82, 220]], "order": ["lookup", "continue", "unknown"]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]], "order": ["lookup", "continue", "unknown"]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]], "order": ["lookup", "continue", "unknown"]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]], "order": ["lookup", "continue", "unknown"]}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 117, 337], ["CSV", "stop", 88, 237]], "order": ["lookup", "continue", "unknown"]}
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["lookup", "unknown", "continue"]}
+{"case": 1, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 114, 320]], "order": ["lookup", "unknown", "continue"]}
+{"case": 2, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 106, 306]], "order": ["lookup", "unknown", "continue"]}
+{"case": 3, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 115, 329], ["CSV", "stop", 86, 229]], "order": ["lookup", "unknown", "continue"]}
+{"case": 4, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 111, 320]], "order": ["lookup", "unknown", "continue"]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]], "order": ["lookup", "unknown", "continue"]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]], "order": ["lookup", "unknown", "continue"]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]], "order": ["lookup", "unknown", "continue"]}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 117, 337], ["CSV", "stop", 88, 237]], "order": ["lookup", "unknown", "continue"]}
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["unknown", "continue", "lookup"]}
+{"case": 1, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 114, 320]], "order": ["unknown", "continue", "lookup"]}
+{"case": 2, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 106, 306], ["CSV", "stop", 77, 206]], "order": ["unknown", "continue", "lookup"]}
+{"case": 3, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 115, 329]], "order": ["unknown", "continue", "lookup"]}
+{"case": 4, "action": "continue", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["continue", "stop", 111, 320], ["unknown", "stop", 82, 220]], "order": ["unknown", "continue", "lookup"]}
+{"case": 5, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 110, 317]], "order": ["unknown", "continue", "lookup"]}
+{"case": 6, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 108, 314]], "order": ["unknown", "continue", "lookup"]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]], "order": ["unknown", "continue", "lookup"]}
+{"case": 8, "action": "lookup", "state": "review", "answer": "CSV", "read_bytes": 179, "replies": [["lookup", "stop", 117, 337], ["CSV", "stop", 109, 330]], "order": ["unknown", "continue", "lookup"]}
+{"case": 0, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 309], ["CSV", "stop", 79, 209]], "order": ["unknown", "lookup", "continue"]}
+{"case": 1, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 114, 320], ["CSV", "stop", 85, 220]], "order": ["unknown", "lookup", "continue"]}
+{"case": 2, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 106, 306], ["CSV", "stop", 77, 206]], "order": ["unknown", "lookup", "continue"]}
+{"case": 3, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 115, 329], ["CSV", "stop", 86, 229]], "order": ["unknown", "lookup", "continue"]}
+{"case": 4, "action": "continue", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["continue", "stop", 111, 320], ["unknown", "stop", 82, 220]], "order": ["unknown", "lookup", "continue"]}
+{"case": 5, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 110, 317], ["CSV", "stop", 81, 217]], "order": ["unknown", "lookup", "continue"]}
+{"case": 6, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 108, 314], ["CSV", "stop", 79, 214]], "order": ["unknown", "lookup", "continue"]}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 116, 330], ["CSV", "stop", 87, 230]], "order": ["unknown", "lookup", "continue"]}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 117, 337], ["CSV", "stop", 88, 237]], "order": ["unknown", "lookup", "continue"]}

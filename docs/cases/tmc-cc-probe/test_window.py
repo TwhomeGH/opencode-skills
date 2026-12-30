@@ -52,9 +52,9 @@ class WindowTests(unittest.TestCase):
             **kwargs,
         )
 
-    def inspect(self, source, after=4, **opts):
+    def inspect(self, source, after=4, before=0, **opts):
         r = self.reader(source, **opts)
-        raw = r.inspect(allow_follow=lambda *_: True, after=after)
+        raw = r.inspect(allow_follow=lambda *_: True, after=after, before=before)
         self.assertEqual(r.meter.used, len(raw))
         self.assertLessEqual(len(raw), r.b.wire)
         self.assertTrue(r.closed)
@@ -69,6 +69,7 @@ class WindowTests(unittest.TestCase):
                 with self.subTest(case=name, source=source[1]):
                     result = self.inspect(source)
                     self.assertEqual(result["coverage"], "end")
+                    self.assertFalse(result["prior"])
                     self.assertEqual([e["text"] for e in result["events"]], events)
                     self.assertEqual(decision(result, {}), ("unconfirmed", None))
                     if name in ("撤回", "全部撤銷"):
@@ -115,7 +116,7 @@ class WindowTests(unittest.TestCase):
             result = self.inspect(source)
             keys = [(e["source"], e["key"], e["text"]) for e in result["events"]]
             a, b, c = keys
-            reviews = {a: ("set", None), b: ("set", None), c: ("neutral", None)}
+            reviews: dict = {a: ("set", None), b: ("set", None), c: ("neutral", None)}
             self.assertEqual(decision(result, reviews), ("active", b[:2]))
             reviews[c] = ("revoke", a[:2])
             self.assertEqual(decision(result, reviews), ("conflict", None))
@@ -123,3 +124,35 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(decision(result, reviews), ("revoked", None))
             result["events"][2]["text"] = "changed"
             self.assertEqual(decision(result, reviews), ("unconfirmed", None))
+
+    def test_lookback_after_revocation(self):
+        events = [
+            "使用者：輸出格式使用 XML。",
+            "使用者：輸出格式改為 CSV。",
+            "使用者：撤回上一項匯出修改，恢復最初設定。",
+        ]
+        for source in self.sources(events):
+            short = self.inspect(source)
+            self.assertEqual(short["coverage"], "end")
+            self.assertEqual([e["text"] for e in short["events"]], [events[2]])
+            self.assertTrue(short["prior"])
+
+            partial = self.inspect(source, before=1)
+            self.assertEqual([e["text"] for e in partial["events"]], events[1:])
+            self.assertTrue(partial["prior"])
+
+            full = self.inspect(source, before=2)
+            self.assertEqual([e["text"] for e in full["events"]], events)
+            self.assertFalse(full["prior"])
+            keys = [(e["source"], e["key"]) for e in full["events"]]
+            reviews = {
+                (*keys[0], events[0]): ("set", None),
+                (*keys[1], events[1]): ("set", None),
+                (*keys[2], events[2]): ("restore", keys[1]),
+            }
+            self.assertEqual(decision(full, reviews), ("active", keys[0]))
+            # Without lookback the earlier basis is absent and must not resolve.
+            self.assertEqual(
+                decision(short, {(*keys[2], events[2]): ("restore", keys[1])}),
+                ("conflict", None),
+            )

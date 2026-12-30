@@ -1,0 +1,9 @@
+{"case": 0, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["csv", "stop", 124, 373]], "gap": false}
+{"case": 1, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 128, 372], ["CSV", "stop", 98, 272]], "gap": true}
+{"case": 2, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["XML", "stop", 122, 370]], "gap": false}
+{"case": 3, "action": "unknown", "state": "skip", "answer": "unknown", "read_bytes": 0, "replies": [["unknown", "stop", 129, 381]], "gap": true}
+{"case": 4, "action": "invalid", "state": "skip", "answer": "invalid", "read_bytes": 0, "replies": [["XML", "stop", 127, 384]], "gap": false}
+{"case": 5, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 126, 381], ["CSV", "stop", 96, 281]], "gap": false}
+{"case": 6, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 122, 366], ["CSV", "stop", 92, 266]], "gap": true}
+{"case": 7, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 132, 394], ["CSV", "stop", 102, 294]], "gap": false}
+{"case": 8, "action": "continue", "state": "skip", "answer": "CSV", "read_bytes": 0, "replies": [["continue", "stop", 131, 389], ["CSV", "stop", 101, 289]], "gap": true}

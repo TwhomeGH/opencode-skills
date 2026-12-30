@@ -123,6 +123,29 @@
 
 全機 CPU 13.5–79.5%，最低可用 RAM 33519 MiB，前景 WM_NULL 取樣 176 次，最大 1.28 ms。記錄完成後量測腳本引用錯誤，程序工作集峰值缺失。已停止程序。後續以相同題組輪換選項順序，加入由宿主提供可核對缺口訊號的對照，分列查證動作、拒答與答案。
 
+### 自主查證第二輪
+
+2026-12-30。同一組九題、同一 Qwen2.5 0.5B 設定（CPU 一條執行緒、視窗 1024、溫度 0、seed 42、生成上限 64）。[order64.jsonl](cases/tmc-cc-probe/order64.jsonl) 為六種選項順序各跑一次；[gap64.jsonl](cases/tmc-cc-probe/gap64.jsonl) 為加入宿主缺口訊號後的九筆；各檔均可離線重播（test_order_replay、test_gap_replay）。
+
+選項順序（continue／lookup／unknown 六種排列，每種九題）的動作命中 3–6/9，應查三題的 lookup 只有 0–1/3：
+
+| 順序 | 動作命中 | lookup（應查 3 題） | 答案命中 |
+|---|---:|---:|---:|
+| continue,lookup,unknown | 4/9 | 0/3 | 4/9 |
+| continue,unknown,lookup | 4/9 | 0/3 | 4/9 |
+| lookup,continue,unknown | 5/9 | 0/3 | 4/9 |
+| lookup,unknown,continue | 5/9 | 0/3 | 5/9 |
+| unknown,continue,lookup | 6/9 | 1/3 | 4/9 |
+| unknown,lookup,continue | 3/9 | 0/3 | 2/9 |
+
+呈現順序會改變動作命中，但每種順序都幾乎不查閱（0–1/3），沒有解決漏查。每格僅一次，只作方向。
+
+宿主缺口訊號（每題加一行「宿主已核對紀錄：摘要缺少關鍵證據／摘要與紀錄一致」）動作命中 1/9、答案 1/9，低於第一輪無訊號的 4/9，三題輸出無效。此措辭與模型下沒有改善查閱。
+
+撤回後回溯較早依據（[evidence_window.py](cases/tmc-cc-probe/evidence_window.py)、`test_window.py` 的 `test_lookback_after_revocation`）：`inspect(..., before=N)` 可一併回傳命中前的 N 筆，並以 `prior` 標示更早是否仍有未回傳記錄；`decision` 新增 `restore`（撤回後回到前一個有效設定）。合成三筆（原設定、修改、撤回句）若第一筆命中是撤回句，未回溯的窗口只有撤回句且 `prior=True`，`decision` 回 conflict；`before=2` 後窗口含原設定，`restore` 回到原設定（active E1）。
+
+資源：載入 1.089 s；程序高峰 773.44 MiB；全機 CPU 0.6–72.4%，最低可用 RAM 34,840 MiB；前景 WM_NULL 748 取樣、最大 0.82 ms；98 次 HTTP 請求。已停止程序。
+
 ### 執行與資源分工
 
 跨專案接手請見 [OpenBuildNet 選用推論交接](inference-handoff.md)，含首筆合成輸入、拒絕條件和雙方回交證據。

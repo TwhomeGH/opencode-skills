@@ -37,8 +37,9 @@
 - [x] [只選事件編號](docs/session-audit-plan.md#只選事件編號) 12 筆，攔下錯誤角色，另驗證無模型基準。
 - [x] [語意反例與拒答](docs/session-audit-plan.md#語意反例與拒答)：八題兩組，四次應拒答皆誤選。
 - [x] [命中後的受限查證](docs/session-audit-plan.md#命中後的受限查證)：兩種合成來源、缺口訊號、單次請求、證據不足停止與可信標註測試。
+- [x] [自主查證第二輪](docs/session-audit-plan.md#自主查證第二輪)：六種選項順序動作命中 3–6/9、查閱 0–1/3；宿主缺口訊號 1/9 未改善；撤回後回溯（`before`／`prior`、`restore`）測試通過。
 - [x] [自主查證第一輪](docs/session-audit-plan.md#自主查證第一輪)：九題漏查 3/3，誤查 0/6，未觸發模型主動回讀。
-- [ ] 〔owner: OpenCode；blocked_by: 節點推論部分待供應端授權與資源驗收（選項輪換與缺口訊號可先做）〕輪換選項順序、對照宿主缺口訊號，驗證撤回後回溯較早依據。
+- [ ] 〔owner: 供應端（OpenBuildNet）／OpenCode；blocked_by: 供應端授權與資源驗收〕依 [inference-handoff.md](docs/inference-handoff.md) 的 P0／P1 回交後驗收節點推論（H4／H5）。
 - [ ] 〔owner: OpenCode；blocked_by: 無〕驗收指定會話限制修訂的查找流程，涵蓋可信宿主授權、跨程序預算、長文字遮罩與離線單檔。視窗操作維持預設關閉。
 
 - [x] 補上選型與升級前的版本比較規則，涵蓋 CI、容器與歷史版本邊界。
