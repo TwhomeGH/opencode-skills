@@ -1,5 +1,14 @@
 # ChangeHistory
 
+## 2026.12.31 01:04 H2 離線評分修正
+
+**類型**: 研究驗收 · **檔案**: `docs/cases/context-load-isolation/`、`docs/research-agenda.md`、`TODO.md`
+
+- 格式題逐次核對正解，另列忽略大小寫的結果。權限、技能與驗收題要求觀測或獨立複核證據，區分失敗與未知。拒絕重複題次。
+- 13 項單元測試通過，五筆合成紀錄經 CLI 驗證為兩筆通過、兩筆失敗、一筆未知。尚未執行真實宿主對照。
+
+---
+
 ## 2026.12.30 03:45 自主查證第二輪：選項順序、宿主缺口訊號與撤回回溯
 
 **類型**: 受控實驗 · **檔案**: `docs/cases/tmc-cc-probe/`、`docs/session-audit-plan.md`、`TODO.md`

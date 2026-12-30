@@ -12,7 +12,8 @@
 
 - [x] [資訊負荷、指令競爭與工作停滯](docs/context-load.md)：盤點兩端指引與 23 份技能，完成 60 筆合成推論及 11 條軌跡對照。
 - [x] [研究命題](docs/research-agenda.md) 的 H1–H5 與 [H2 隔離對照離線規格](docs/cases/context-load-isolation/README.md)（`rules.json`、`score.py`＋10 項測試）；TODO 改為含 owner／blocked_by 的佇列。
-- [ ] 〔owner: Codex（宿主執行）／OpenCode（離線規格）；blocked_by: Codex 5 小時額度冷卻中〕依 [H2 隔離對照](docs/cases/context-load-isolation/README.md)在隔離宿主比較原版與按需引導（A/B/C/D1/D2/E），量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
+- [x] H2 離線評分依題次核對正解，區分失敗與證據不足，補權限、技能讀取及必要驗收反例。
+- [ ] 〔owner: Codex（宿主執行）／OpenCode（離線規格）；blocked_by: 無〕依 [H2 隔離對照](docs/cases/context-load-isolation/README.md)在隔離宿主比較原版與按需引導（A/B/C/D1/D2/E），量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
 
 - [x] 補上跨專案成果歸屬、受影響端驗收及壓縮後按需回讀的判斷步驟。
 - [x] [跨專案與回讀](docs/skill-acceptance.md#2026-12-29-跨專案與回讀) 三個獨立唯讀情境通過。實際跨端寫入與壓縮後恢復仍待觀察。
@@ -48,7 +49,7 @@
 
 - [x] 補登遺漏變更，建立 `project-continuity`、技能索引與本庫接手演練。
 - [x] 完成兩輪[中斷恢復演練](docs/skill-acceptance.md)。指定技能與不點名兩種情況都辨識出歷史與工作樹的差異，保留未驗收項目。
-- [ ] 〔owner: OpenCode／Codex；blocked_by: 需新會話（Codex 冷卻中，可由 OpenCode 先跑）〕下一步在獨立會話只給「接續上次的技能維護，先核對進度」，確認平台自動載入與唯讀接手結果。工作區直接讀檔與平台自動載入分開記錄。
+- [ ] 〔owner: OpenCode／Codex；blocked_by: 需新會話〕下一步在獨立會話只給「接續上次的技能維護，先核對進度」，確認平台自動載入與唯讀接手結果。工作區直接讀檔與平台自動載入分開記錄。
 - [ ] 〔owner: OpenCode；blocked_by: 需新會話〕依 [技能行為驗收](docs/skill-acceptance.md) 在新會話分開記錄技能可見、實際載入與行為結果。靜態檢查和清單查詢不能代替這項驗收。
 - [ ] 〔owner: 使用者／OpenCode；blocked_by: 使用者授權的部署測試專案〕在有部署授權的測試專案驗證 Pages 工作流程與實際產物。目前只測過模板結構與腳本語法。
 
