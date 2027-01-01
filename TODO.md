@@ -13,7 +13,12 @@
 - [x] [資訊負荷、指令競爭與工作停滯](docs/context-load.md)：盤點兩端指引與 23 份技能，完成 60 筆合成推論及 11 條軌跡對照。
 - [x] [研究命題](docs/research-agenda.md) 的 H1–H5 與 [H2 隔離對照離線規格](docs/cases/context-load-isolation/README.md)（`rules.json`、`score.py`＋10 項測試）；TODO 改為含 owner／blocked_by 的佇列。
 - [x] H2 離線評分依題次核對正解，區分失敗與證據不足，補權限、技能讀取及必要驗收反例。
-- [ ] 〔owner: Codex（宿主執行）／OpenCode（離線規格）；blocked_by: 無〕依 [H2 隔離對照](docs/cases/context-load-isolation/README.md)在隔離宿主比較原版與按需引導（A/B/C/D1/D2/E），量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
+- [x] H0 OpenCode 原樣轉送後離線評分，單例五種工具格式均包含答案但未逐字符合。純文字模擬也重現退出逾時。
+- [x] H0 兩端模擬讀檔在替代隔離條件下正常退出。三筆配對回放完成，兩組逐字相等均為 0/3。
+- [x] H0 三筆合成字串完成四組交叉回放。12 筆包含答案，逐字相等 0 筆。
+- [ ] 〔owner: Codex；blocked_by: 無〕H0 暫停單一小模型調參。建立版本化合成請求與低負荷評分基準，另驗兩端真實模型完整流程，原沙箱限制仍待確認。
+- [ ] 〔owner: 供應端（OpenBuildNet）；blocked_by: 待供應端接手〕依[跨模型交接](docs/inference-handoff.md)核對 P0／P1 證據與節點能力。P2 驗收後再評估跨模型重播，本機研究可獨立進行。
+- [ ] 〔owner: Codex（宿主執行）／OpenCode（離線規格）；blocked_by: 本機組待 H0〕依 [H2 隔離對照](docs/cases/context-load-isolation/README.md)在隔離宿主比較原版與按需引導（A/B/C/D1/D2/E），量測實際注入、格式遵循、交接漏項和停滯誤報。驗證前保持全域設定不變。
 
 - [x] 補上跨專案成果歸屬、受影響端驗收及壓縮後按需回讀的判斷步驟。
 - [x] [跨專案與回讀](docs/skill-acceptance.md#2026-12-29-跨專案與回讀) 三個獨立唯讀情境通過。實際跨端寫入與壓縮後恢復仍待觀察。

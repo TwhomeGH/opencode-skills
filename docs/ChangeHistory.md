@@ -1,5 +1,41 @@
 # ChangeHistory
 
+## 2027.01.01 17:49 H0 研究收尾與跨模型交接提案
+
+- [研究規劃](research-agenda.md) 補上低負荷基準，暫停單一小模型調參。[選用推論交接](inference-handoff.md) 列出供應端可接手的能力核對、重播條件與回交證據。尚未派送。
+
+---
+
+## 2027.01.01 17:23 H0 工具格式與指令交叉回放
+
+- [隔離對照](cases/context-load-isolation/README.md) 補記四組配對結果及跨輪輸入長度與回答差異。TODO 加入重播一致性檢查。
+
+---
+
+## 2027.01.01 17:12 H0 宿主隔離與指令配對
+
+- [隔離對照](cases/context-load-isolation/README.md) 記錄兩端模擬讀檔的可行條件，以及三筆 CPU 回放由附加說明轉為保留行號的現象。同步 TODO。
+
+---
+
+## 2027.01.01 17:04 H0 工具輸出格式對照
+
+- [隔離對照](cases/context-load-isolation/README.md) 補記五種格式的單例結果，區分字串命中與逐字相等。OpenCode 純文字模擬也重現退出逾時，已同步 TODO。
+
+---
+
+## 2026.12.31 08:25 H0 CPU 讀檔複測
+
+- [隔離對照](cases/context-load-isolation/README.md) 補記 OpenCode 工具讀取成功、逐字回答失敗及退出逾時，另列 Codex 沙箱初始化線索。同步 TODO。
+
+---
+
+## 2026.12.31 01:34 H0 本機相容性初測
+
+- 在 [隔離對照](cases/context-load-isolation/README.md) 分列兩個宿主的模擬讀檔與 CPU 模型首輪回放，TODO 保留端到端驗收。未變更全域設定或技能。
+
+---
+
 ## 2026.12.31 01:04 H2 離線評分修正
 
 **類型**: 研究驗收 · **檔案**: `docs/cases/context-load-isolation/`、`docs/research-agenda.md`、`TODO.md`
